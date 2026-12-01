@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>Teman Bicara — Asisten AI Bina Bicara ABK</title>
   <style>
     :root {
@@ -10,11 +11,11 @@
       --surface: #111827;
       --border: #374151;
       --text: #FFFFFF;
-      --accent: #FACC15;       /* Kuning kontras tinggi */
+      --accent: #FACC15;
       --accent-dark: #000000;
-      --active: #22C55E;       /* Hijau aktif */
-      --danger: #EF4444;       /* Merah berhenti */
-      --treatment: #38BDF8;    /* Biru cerah treatment */
+      --active: #22C55E;
+      --danger: #EF4444;
+      --treatment: #38BDF8;
       --muted: #D1D5DB;
     }
 
@@ -120,7 +121,7 @@
       color: var(--muted);
     }
 
-    /* Tombol Utama Mikrofon */
+    /* Tombol Utama Mode Telepon / Mikrofon */
     .btn-main {
       width: 100%;
       padding: 24px 18px;
@@ -162,7 +163,6 @@
       color: #000000;
     }
 
-    /* Grid Kontrol Tambahan (Volume, Tahap, Ulangi) */
     .controls-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -223,20 +223,20 @@
     <header>
       <h1>Teman Bicara ABK</h1>
       <div id="statusBadge" class="status-badge" aria-live="polite">
-        Mikrofon Nonaktif
+        Panggilan / Mikrofon Nonaktif
       </div>
     </header>
 
     <!-- Bagian TextView Balasan Asisten Interaktif -->
     <section class="reply-box" aria-live="polite" aria-atomic="true">
       <div class="reply-label">Balasan Teman Bicara</div>
-      <div id="assistantText">Halo teman! Aku Teman Bicara. Tekan tombol kuning besar di bawah untuk mulai bicara denganku, atau tekan tombol Pemanasan Mulut dulu ya.</div>
+      <div id="assistantText">Halo teman! Aku Teman Bicara. Tekan tombol kuning besar di bawah untuk mulai berbicara seperti menelepon, atau tekan tombol Pemanasan Mulut dulu ya.</div>
       <div id="userTranscript" aria-live="polite"></div>
     </section>
 
-    <!-- Satu Tombol Utama Mikrofon -->
+    <!-- Satu Tombol Utama Mikrofon (Mode Telepon) -->
     <button id="btnMic" class="btn-main" type="button" aria-pressed="false">
-      Aktifkan Mikrofon
+      Mulai Bicara (Aktifkan Mikrofon)
     </button>
 
     <!-- Tombol Treatment / Pemanasan Mulut & Napas -->
@@ -264,14 +264,19 @@
     </div>
 
     <div id="volInfo" class="vol-info" aria-live="polite">Volume Suara: 100%</div>
+
+    <!-- Pemutar Audio Tersembunyi untuk Google TTS API -->
+    <audio id="ttsAudioPlayer" referrerpolicy="no-referrer" preload="auto" style="display:none;"></audio>
   </main>
 
   <script>
     // =========================================================================
-    // KONFIGURASI API AI & STATE APLIKASI
+    // KONFIGURASI API AI & GOOGLE TTS EKSTERNAL
     // =========================================================================
     const API_URL = "https://us-central1-ai-chat-bot-bf47e.cloudfunctions.net/chat_function_android";
+    const GOOGLE_TTS_BASE = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id&q=";
     const MODEL_NAME = "gpt-4o-mini";
+    const SILENCE_DELAY_MS = 2000; // 2 detik hening langsung proses
 
     const SYSTEM_PROMPT = `Kamu adalah "Teman Bicara", asisten AI sekaligus teman sebaya dan tutor bina bicara khusus untuk anak tunanetra (ABK) yang sedang berlatih melafalkan huruf sulit yaitu Z, S, R, dan V menggunakan media papan taktil.
 
@@ -307,22 +312,93 @@ ALUR TAHAPAN PEMBELAJARAN:
     const assistantText = document.getElementById("assistantText");
     const userTranscript = document.getElementById("userTranscript");
     const volInfo = document.getElementById("volInfo");
+    const ttsAudioPlayer = document.getElementById("ttsAudioPlayer");
 
-    // State
-    let isMicActive = false;       // Tetap aktif sampai dimatikan manual
+    // State Aplikasi
+    let isCallActive = false;       // Mode telepon terus aktif sampai dimatikan manual
     let isSpeaking = false;
     let isProcessing = false;
-    let ttsVolume = 1.0;           // 0.1 - 1.0
+    let ttsVolume = 1.0;
     let lastAssistantReply = assistantText.textContent;
     let conversationHistory = [];
-    let recognition = null;
-    let restartTimer = null;
 
-    // Utilitas Getar (Haptic Feedback)
-    function vibrate(ms = 40) {
-      if (navigator.vibrate) {
-        navigator.vibrate(ms);
+    // State Speech Recognition & Timer 2 Detik
+    let recognition = null;
+    let silenceTimer = null;
+    let restartTimer = null;
+    let accumulatedFinal = "";
+    let latestInterim = "";
+    let ttsSessionId = 0;
+
+    // =========================================================================
+    // SOUND TONE GENERATOR (WEB AUDIO API) UNTUK NAVIGASI & TOMBOL
+    // =========================================================================
+    let audioCtx = null;
+
+    function ensureAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
       }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, durationMs = 80, type = "sine", vol = 0.25, delayMs = 0) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const startTime = ctx.currentTime + delayMs / 1000;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.01, vol * ttsVolume), startTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationMs / 1000);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(startTime);
+      osc.stop(startTime + durationMs / 1000 + 0.02);
+    }
+
+    const SFX = {
+      click: () => playTone(620, 60, "sine", 0.22),
+      callOn: () => {
+        playTone(523, 90, "sine", 0.25, 0);
+        playTone(659, 90, "sine", 0.25, 95);
+        playTone(784, 140, "sine", 0.28, 190);
+      },
+      callOff: () => {
+        playTone(659, 90, "sine", 0.25, 0);
+        playTone(440, 150, "sine", 0.25, 95);
+      },
+      processing: () => {
+        playTone(880, 70, "triangle", 0.2, 0);
+        playTone(1046, 80, "triangle", 0.2, 80);
+      },
+      treatment: () => {
+        playTone(440, 100, "sine", 0.24, 0);
+        playTone(554, 100, "sine", 0.24, 100);
+        playTone(659, 150, "sine", 0.26, 200);
+      },
+      volUp: () => playTone(880, 75, "sine", 0.25),
+      volDown: () => playTone(380, 75, "sine", 0.25),
+      nav: () => playTone(520, 55, "triangle", 0.18),
+      error: () => {
+        playTone(260, 120, "sawtooth", 0.18, 0);
+        playTone(220, 160, "sawtooth", 0.18, 130);
+      }
+    };
+
+    function vibrate(ms = 40) {
+      if (navigator.vibrate) navigator.vibrate(ms);
     }
 
     function setStatus(text, mode = "") {
@@ -331,120 +407,195 @@ ALUR TAHAPAN PEMBELAJARAN:
     }
 
     // =========================================================================
-    // TEXT-TO-SPEECH (TTS) BROWSER DENGAN KONTROL VOLUME
+    // GOOGLE TTS API EKSTERNAL (SESUAI SCRIPT MAIN.LUA)
     // =========================================================================
-    function stopSpeaking() {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+    function splitTextIntoChunks(text) {
+      const clean = String(text || "").replace(/[*#_`~]/g, " ").replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+      const words = clean.split(" ");
+      const chunks = [];
+      let current = "";
+      for (const word of words) {
+        if ((current + " " + word).trim().length > 180) {
+          if (current) chunks.push(current.trim());
+          current = word;
+        } else {
+          current = current ? (current + " " + word) : word;
+        }
       }
+      if (current.trim()) chunks.push(current.trim());
+      return chunks;
+    }
+
+    function stopTTS() {
+      ttsSessionId++;
       isSpeaking = false;
+      try {
+        ttsAudioPlayer.onended = null;
+        ttsAudioPlayer.onerror = null;
+        ttsAudioPlayer.pause();
+        ttsAudioPlayer.removeAttribute("src");
+        ttsAudioPlayer.load();
+      } catch (e) {}
     }
 
-    function speakText(text, onDone) {
-      if (!("speechSynthesis" in window)) {
+    function speakWithGoogleTTS(text, onDone) {
+      stopTTS();
+      const chunks = splitTextIntoChunks(text);
+      if (chunks.length === 0) {
         if (onDone) onDone();
         return;
       }
 
-      stopSpeaking();
-      const cleanText = String(text || "").replace(/[*#_`~]/g, " ").replace(/\s+/g, " ").trim();
-      if (!cleanText) {
-        if (onDone) onDone();
-        return;
-      }
-
-      lastAssistantReply = cleanText;
+      lastAssistantReply = text;
+      const mySession = ttsSessionId;
       isSpeaking = true;
-      setStatus("Asisten sedang berbicara...", "speaking");
+      setStatus("Teman Bicara sedang berbicara...", "speaking");
 
-      // Hentikan mic sementara agar tidak merekam suara AI sendiri
-      pauseRecognitionTemporarily();
+      // Bersihkan teks tertampung agar tidak memproses gema suara AI sendiri
+      clearSilenceTimer();
+      accumulatedFinal = "";
+      latestInterim = "";
 
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = "id-ID";
-      utter.volume = ttsVolume;
-      utter.rate = 0.95; // Sedikit tenang agar jelas bagi anak
+      let idx = 0;
 
-      // Pilih suara bahasa Indonesia jika tersedia
-      const voices = window.speechSynthesis.getVoices();
-      const idVoice = voices.find(v => v.lang.toLowerCase().includes("id"));
-      if (idVoice) utter.voice = idVoice;
+      function playNextChunk() {
+        if (mySession !== ttsSessionId) return;
 
-      utter.onend = () => {
-        isSpeaking = false;
-        if (onDone) onDone();
-        if (isMicActive && !isProcessing) {
-          scheduleMicRestart(350);
-        } else if (!isMicActive) {
-          setStatus("Mikrofon Nonaktif");
+        if (idx >= chunks.length) {
+          isSpeaking = false;
+          if (onDone) onDone();
+          if (isCallActive && !isProcessing) {
+            setStatus("Panggilan Aktif — Terus Mendengarkan", "listening");
+            ensureRecognitionRunning();
+          } else if (!isCallActive) {
+            setStatus("Panggilan / Mikrofon Nonaktif");
+          }
+          return;
         }
-      };
 
-      utter.onerror = () => {
-        isSpeaking = false;
-        if (onDone) onDone();
-        if (isMicActive && !isProcessing) {
-          scheduleMicRestart(500);
+        const chunk = chunks[idx++];
+        const ttsUrl = GOOGLE_TTS_BASE + encodeURIComponent(chunk);
+
+        ttsAudioPlayer.volume = ttsVolume;
+        ttsAudioPlayer.src = ttsUrl;
+
+        ttsAudioPlayer.onended = () => {
+          if (mySession === ttsSessionId) playNextChunk();
+        };
+
+        ttsAudioPlayer.onerror = () => {
+          if (mySession === ttsSessionId) playNextChunk();
+        };
+
+        const playPromise = ttsAudioPlayer.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            if (mySession === ttsSessionId) playNextChunk();
+          });
         }
-      };
+      }
 
-      window.speechSynthesis.speak(utter);
+      playNextChunk();
     }
 
     // =========================================================================
-    // PENGENALAN SUARA (SPEECH RECOGNITION) AKTIF TERUS-MENERUS
+    // MIKROFON MODE TELEPON TERUS AKTIF + DETEKSI HENING 2 DETIK
     // =========================================================================
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    function pauseRecognitionTemporarily() {
+    function clearSilenceTimer() {
+      if (silenceTimer) {
+        clearTimeout(silenceTimer);
+        silenceTimer = null;
+      }
+    }
+
+    function flushSpokenBuffer() {
+      clearSilenceTimer();
+      const fullText = (accumulatedFinal + " " + latestInterim).replace(/\s+/g, " ").trim();
+      accumulatedFinal = "";
+      latestInterim = "";
+
+      if (!fullText || !isCallActive || isSpeaking || isProcessing) return;
+
+      SFX.processing();
+      vibrate(50);
+      userTranscript.textContent = "Kamu berkata: \"" + fullText + "\"";
+      sendToAI(fullText);
+    }
+
+    function resetSilenceTimer() {
+      clearSilenceTimer();
+      silenceTimer = setTimeout(() => {
+        flushSpokenBuffer();
+      }, SILENCE_DELAY_MS);
+    }
+
+    function stopRecognitionCompletely() {
+      clearSilenceTimer();
       clearTimeout(restartTimer);
+      accumulatedFinal = "";
+      latestInterim = "";
       if (recognition) {
         try {
           recognition.onend = null;
+          recognition.onerror = null;
+          recognition.onresult = null;
           recognition.abort();
         } catch (e) {}
         recognition = null;
       }
     }
 
-    function scheduleMicRestart(delay = 400) {
-      clearTimeout(restartTimer);
-      restartTimer = setTimeout(() => {
-        if (isMicActive && !isSpeaking && !isProcessing) {
-          startListening();
-        }
-      }, delay);
-    }
-
-    function startListening() {
-      if (!isMicActive || isSpeaking || isProcessing) return;
+    function ensureRecognitionRunning() {
+      if (!isCallActive) return;
+      if (recognition) return; // Sudah aktif terus-menerus
 
       if (!SpeechRecognitionAPI) {
         const msg = "Maaf, browser ini belum mendukung mikrofon otomatis. Gunakan Google Chrome terbaru ya.";
         assistantText.textContent = msg;
-        speakText(msg);
-        toggleMic(false);
+        SFX.error();
+        speakWithGoogleTTS(msg);
+        toggleCallMode(false);
         return;
       }
 
-      pauseRecognitionTemporarily();
-
       recognition = new SpeechRecognitionAPI();
       recognition.lang = "id-ID";
-      recognition.continuous = false;
-      recognition.interimResults = false;
+      recognition.continuous = true;      // Terus aktif seperti menelepon
+      recognition.interimResults = true;  // Sangat sensitif menangkap suara langsung
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
-        setStatus("Mikrofon Aktif — Silakan Bicara", "listening");
+        if (!isSpeaking && !isProcessing && isCallActive) {
+          setStatus("Panggilan Aktif — Terus Mendengarkan", "listening");
+        }
       };
 
       recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript.trim();
-        if (transcript) {
-          vibrate(50);
-          userTranscript.textContent = "Kamu berkata: \"" + transcript + "\"";
-          sendToAI(transcript);
+        // Abaikan suara saat AI sedang berbicara atau berpikir agar tidak merekam suara sendiri
+        if (!isCallActive || isSpeaking || isProcessing) return;
+
+        let interimChunk = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const text = res[0].transcript;
+          if (res.isFinal) {
+            accumulatedFinal = (accumulatedFinal + " " + text).trim();
+          } else {
+            interimChunk += text;
+          }
+        }
+
+        latestInterim = interimChunk.trim();
+        const preview = (accumulatedFinal + " " + latestInterim).trim();
+
+        if (preview) {
+          userTranscript.textContent = "Mendengarkan: \"" + preview + "\"";
+          setStatus("Mendengarkan suaramu...", "listening");
+          // Reset timer 2 detik setiap kali ada suara baru terdeteksi
+          resetSilenceTimer();
         }
       };
 
@@ -453,64 +604,79 @@ ALUR TAHAPAN PEMBELAJARAN:
           const msg = "Izin mikrofon ditolak. Mohon izinkan akses mikrofon di pengaturan browser.";
           assistantText.textContent = msg;
           setStatus("Izin Mikrofon Ditolak");
-          toggleMic(false);
-          speakText(msg);
+          SFX.error();
+          toggleCallMode(false);
+          speakWithGoogleTTS(msg);
           return;
         }
-        // Jika hanya sunyi (no-speech) atau timeout, tetap nyalakan lagi karena mode manual aktif
-        if (isMicActive && !isSpeaking && !isProcessing) {
-          scheduleMicRestart(500);
-        }
+        // Untuk error sementara (no-speech, network, aborted), biarkan onend me-restart otomatis
       };
 
       recognition.onend = () => {
-        if (isMicActive && !isSpeaking && !isProcessing) {
-          scheduleMicRestart(350);
+        recognition = null;
+        // Jika masih ada suara yang belum sempat diproses saat mesin berhenti, proses segera
+        if ((accumulatedFinal || latestInterim) && isCallActive && !isSpeaking && !isProcessing) {
+          flushSpokenBuffer();
+        }
+        // Selama panggilan masih aktif, langsung nyalakan kembali tanpa henti
+        if (isCallActive) {
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(() => {
+            if (isCallActive) ensureRecognitionRunning();
+          }, 200);
         }
       };
 
       try {
         recognition.start();
-      } catch (err) {
-        if (isMicActive && !isSpeaking && !isProcessing) {
-          scheduleMicRestart(700);
+      } catch (e) {
+        recognition = null;
+        if (isCallActive) {
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(() => ensureRecognitionRunning(), 400);
         }
       }
     }
 
-    function toggleMic(forceState = null) {
-      vibrate(45);
-      const nextState = forceState !== null ? forceState : !isMicActive;
-      isMicActive = nextState;
+    function toggleCallMode(forceState = null) {
+      ensureAudioContext();
+      const nextState = forceState !== null ? forceState : !isCallActive;
+      isCallActive = nextState;
 
-      if (isMicActive) {
-        btnMic.textContent = "Matikan Mikrofon";
+      if (isCallActive) {
+        SFX.callOn();
+        vibrate(50);
+        btnMic.textContent = "Matikan Panggilan (Hentikan Dialog)";
         btnMic.classList.add("active");
         btnMic.setAttribute("aria-pressed", "true");
-        setStatus("Mikrofon Aktif", "listening");
+        setStatus("Panggilan Aktif — Menghubungkan...", "listening");
 
-        // Jika sesi baru dimulai, langsung sapa sesuai tahap
+        // Nyalakan mikrofon secara permanen
+        ensureRecognitionRunning();
+
         if (conversationHistory.length === 0) {
           triggerStageIntro(stageSelect.value);
         } else {
-          startListening();
+          setStatus("Panggilan Aktif — Terus Mendengarkan", "listening");
         }
       } else {
-        btnMic.textContent = "Aktifkan Mikrofon";
+        SFX.callOff();
+        vibrate(40);
+        btnMic.textContent = "Mulai Bicara (Aktifkan Mikrofon)";
         btnMic.classList.remove("active");
         btnMic.setAttribute("aria-pressed", "false");
-        pauseRecognitionTemporarily();
-        stopSpeaking();
-        setStatus("Mikrofon Nonaktif");
+        stopRecognitionCompletely();
+        stopTTS();
+        isProcessing = false;
+        setStatus("Panggilan / Mikrofon Nonaktif");
       }
     }
 
     // =========================================================================
     // KOMUNIKASI KE SERVER AI
     // =========================================================================
-    async function sendToAI(userMessage, isSystemTrigger = false) {
+    async function sendToAI(userMessage) {
       isProcessing = true;
-      pauseRecognitionTemporarily();
       setStatus("Teman Bicara sedang berpikir...", "thinking");
 
       const messages = [
@@ -535,38 +701,34 @@ ALUR TAHAPAN PEMBELAJARAN:
           })
         });
 
-        if (!response.ok) {
-          throw new Error("HTTP " + response.status);
-        }
+        if (!response.ok) throw new Error("HTTP " + response.status);
 
         const json = await response.json();
         const reply = json?.result?.choices?.[0]?.message?.content?.trim();
+        if (!reply) throw new Error("Respons kosong");
 
-        if (!reply) {
-          throw new Error("Respons kosong");
+        if (!isCallActive) {
+          isProcessing = false;
+          return;
         }
 
-        if (!isSystemTrigger) {
-          conversationHistory.push({ role: "user", content: userMessage });
-        } else {
-          conversationHistory.push({ role: "user", content: userMessage });
-        }
+        conversationHistory.push({ role: "user", content: userMessage });
         conversationHistory.push({ role: "assistant", content: reply });
-
-        // Jaga agar riwayat tidak terlalu panjang
         if (conversationHistory.length > 30) {
           conversationHistory = conversationHistory.slice(-30);
         }
 
         assistantText.textContent = reply;
         isProcessing = false;
-        speakText(reply);
+        speakWithGoogleTTS(reply);
       } catch (err) {
         isProcessing = false;
+        if (!isCallActive) return;
+        SFX.error();
         const errMsg = "Maaf teman, sinyal internet sedang terganggu. Coba bicara sekali lagi ya.";
         assistantText.textContent = errMsg;
         setStatus("Gangguan Jaringan");
-        speakText(errMsg);
+        speakWithGoogleTTS(errMsg);
       }
     }
 
@@ -577,83 +739,90 @@ ALUR TAHAPAN PEMBELAJARAN:
         kata_sederhana: "Halo Teman Bicara! Kita mulai Tahap 3: Membuat dan melafalkan kata sederhana dari huruf R, S, Z, atau V seperti kata Rusa untuk R. Beri aku satu tantangan kata pertama ya.",
         kalimat_sederhana: "Halo Teman Bicara! Kita mulai Tahap 4: Merangkai kata berhuruf R, S, Z, atau V menjadi kalimat pendek yang sederhana. Ajak aku membuat kalimat pertama ya."
       };
-      sendToAI(prompts[stage] || prompts.tes_az, true);
+      sendToAI(prompts[stage] || prompts.tes_az);
     }
 
     // =========================================================================
-    // EVENT LISTENER TOMBOL-TOMBOL
+    // EVENT LISTENER TOMBOL & NAVIGASI
     // =========================================================================
     btnMic.addEventListener("click", () => {
-      toggleMic();
+      toggleCallMode();
     });
 
     btnTreatment.addEventListener("click", () => {
+      ensureAudioContext();
+      SFX.treatment();
       vibrate(60);
-      // Otomatis aktifkan mikrofon agar sesi treatment berlangsung interaktif
-      if (!isMicActive) {
-        isMicActive = true;
-        btnMic.textContent = "Matikan Mikrofon";
+      if (!isCallActive) {
+        isCallActive = true;
+        btnMic.textContent = "Matikan Panggilan (Hentikan Dialog)";
         btnMic.classList.add("active");
         btnMic.setAttribute("aria-pressed", "true");
+        ensureRecognitionRunning();
       }
       userTranscript.textContent = "Mode Aktif: Treatment Pemanasan Napas, Suara & Mulut";
       sendToAI(
-        "Halo Teman Bicara! Sekarang masuk ke Mode Treatment Pemanasan. Pandu aku langkah pertama pemanasan sebelum latihan bicara, mulai dari tarik napas dalam-dalam, latihan intonasi suara tinggi dan rendah, serta pemanasan otot mulut dan lidah. Pandu satu langkah dulu lalu tunggu aku menjawab.",
-        true
+        "Halo Teman Bicara! Sekarang masuk ke Mode Treatment Pemanasan. Pandu aku langkah pertama pemanasan sebelum latihan bicara, mulai dari tarik napas dalam-dalam, latihan intonasi suara tinggi dan rendah, serta pemanasan otot mulut dan lidah. Pandu satu langkah dulu lalu tunggu aku menjawab."
       );
     });
 
     stageSelect.addEventListener("change", () => {
+      ensureAudioContext();
+      SFX.nav();
       vibrate(35);
-      userTranscript.textContent = "Berpindah ke: " + stageSelect.options[stageSelect.selectedIndex].text;
-      if (isMicActive) {
+      const label = stageSelect.options[stageSelect.selectedIndex].text;
+      userTranscript.textContent = "Berpindah ke: " + label;
+      if (isCallActive) {
         triggerStageIntro(stageSelect.value);
       } else {
-        speakText("Tahap dipilih: " + stageSelect.options[stageSelect.selectedIndex].text + ". Tekan tombol Aktifkan Mikrofon untuk mulai.");
+        speakWithGoogleTTS("Tahap dipilih: " + label + ". Tekan tombol Mulai Bicara untuk memulai.");
       }
     });
 
     btnVolUp.addEventListener("click", () => {
-      vibrate(30);
+      ensureAudioContext();
       ttsVolume = Math.min(1.0, Math.round((ttsVolume + 0.1) * 10) / 10);
+      ttsAudioPlayer.volume = ttsVolume;
+      SFX.volUp();
+      vibrate(30);
       const pct = Math.round(ttsVolume * 100);
       volInfo.textContent = "Volume Suara: " + pct + "%";
-      speakText("Volume suara " + pct + " persen.");
+      if (!isSpeaking) speakWithGoogleTTS("Volume suara " + pct + " persen.");
     });
 
     btnVolDown.addEventListener("click", () => {
-      vibrate(30);
+      ensureAudioContext();
       ttsVolume = Math.max(0.1, Math.round((ttsVolume - 0.1) * 10) / 10);
+      ttsAudioPlayer.volume = ttsVolume;
+      SFX.volDown();
+      vibrate(30);
       const pct = Math.round(ttsVolume * 100);
       volInfo.textContent = "Volume Suara: " + pct + "%";
-      speakText("Volume suara " + pct + " persen.");
+      if (!isSpeaking) speakWithGoogleTTS("Volume suara " + pct + " persen.");
     });
 
     btnRepeat.addEventListener("click", () => {
+      ensureAudioContext();
+      SFX.click();
       vibrate(35);
       if (lastAssistantReply) {
-        speakText(lastAssistantReply);
+        speakWithGoogleTTS(lastAssistantReply);
       }
     });
 
     btnReset.addEventListener("click", () => {
+      ensureAudioContext();
+      SFX.click();
       vibrate(50);
       conversationHistory = [];
       userTranscript.textContent = "";
-      const resetMsg = "Sesi latihan sudah diulang dari awal. Tekan Aktifkan Mikrofon atau tombol Treatment untuk mulai lagi.";
+      const resetMsg = "Sesi latihan sudah diulang dari awal. Tekan tombol Mulai Bicara atau tombol Treatment untuk mulai lagi.";
       assistantText.textContent = resetMsg;
-      if (isMicActive) {
-        toggleMic(false);
+      if (isCallActive) {
+        toggleCallMode(false);
       }
-      speakText(resetMsg);
+      speakWithGoogleTTS(resetMsg);
     });
-
-    // Pastikan daftar suara TTS dimuat sejak awal
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => {
-        window.speechSynthesis.getVoices();
-      };
-    }
   </script>
 </body>
 </html>
