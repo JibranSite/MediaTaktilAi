@@ -7,7 +7,7 @@
   <title>Teman Bicara — Asisten AI Bina Bicara ABK</title>
   <style>
     :root {
-      --surface: rgba(15, 23, 42, 0.86);
+      --surface: rgba(15, 23, 42, 0.88);
       --surface-solid: #0f172a;
       --border: rgba(255, 255, 255, 0.22);
       --text: #FFFFFF;
@@ -92,14 +92,13 @@
       color: var(--treatment);
     }
 
-    /* Kotak Balasan Asisten */
     .reply-box {
       background-color: var(--surface);
       backdrop-filter: blur(10px);
       border: 3px solid var(--accent);
       border-radius: 16px;
       padding: 18px;
-      min-height: 185px;
+      min-height: 180px;
       max-height: 36vh;
       overflow-y: auto;
       display: flex;
@@ -131,7 +130,6 @@
       color: var(--muted);
     }
 
-    /* Indikator Sensor Suara (Khusus Latihan Intonasi) */
     .sensor-box {
       display: none;
       background: var(--surface);
@@ -166,7 +164,6 @@
       background: var(--accent);
     }
 
-    /* Tombol Utama Mode Telepon / Mikrofon */
     .btn-main {
       width: 100%;
       padding: 22px 18px;
@@ -191,7 +188,6 @@
       color: #FFFFFF;
     }
 
-    /* Panel Pilihan */
     .card-panel {
       background: var(--surface);
       backdrop-filter: blur(8px);
@@ -280,27 +276,27 @@
     <header>
       <h1>Teman Bicara ABK</h1>
       <div id="statusBadge" class="status-badge" aria-live="polite">
-        Panggilan / Mikrofon Nonaktif
+        Mikrofon Nonaktif
       </div>
     </header>
 
     <!-- Bagian TextView Balasan Asisten Interaktif -->
     <section class="reply-box" aria-live="polite" aria-atomic="true">
-      <div class="reply-label">Balasan Teman Bicara (Suara Bintang)</div>
+      <div class="reply-label">Balasan Teman Bicara</div>
       <div id="assistantText">Halo teman! Aku Teman Bicara. Tekan tombol kuning besar di bawah untuk mulai mengobrol, atau pilih latihan pernapasan dan intonasi di bawah ya.</div>
       <div id="userTranscript" aria-live="polite"></div>
     </section>
 
-    <!-- Indikator Sensor Suara Lonceng (Aktif saat Latihan Intonasi) -->
+    <!-- Indikator Sensor Suara Lonceng (Khusus Latihan Intonasi) -->
     <section id="sensorBox" class="sensor-box" aria-live="polite">
-      <div id="sensorTitle" style="font-weight:700; color:#38BDF8;">Sensor Suara Intonasi Aktif</div>
+      <div style="font-weight:700; color:#38BDF8;">Sensor Suara Intonasi Aktif</div>
       <div class="meter-track">
         <div id="meterFill" class="meter-fill"></div>
       </div>
       <div id="sensorStatus" style="font-size:0.9rem; color:#E2E8F0;">Bersuara dengan lantang agar lonceng berbunyi!</div>
     </section>
 
-    <!-- Satu Tombol Utama Mikrofon (Mode Telepon) -->
+    <!-- Satu Tombol Utama Mikrofon -->
     <button id="btnMic" class="btn-main" type="button" aria-pressed="false">
       Mulai Bicara (Aktifkan Mikrofon)
     </button>
@@ -339,7 +335,7 @@
 
     <div id="volInfo" class="vol-info" aria-live="polite">Volume Suara: 100%</div>
 
-    <!-- Audio Player untuk Oddcast TTS (Bintang) -->
+    <!-- Audio Player untuk TTS -->
     <audio id="ttsAudioPlayer" referrerpolicy="no-referrer" preload="auto" style="display:none;"></audio>
     <!-- Audio Player Streaming HTML5 untuk Latihan Pernapasan -->
     <audio id="breathAudioPlayer" referrerpolicy="no-referrer" preload="auto" style="display:none;"></audio>
@@ -358,44 +354,40 @@
     const ODDCAST_VID = 2;
     const ODDCAST_ACC = "9066743";
     const ODDCAST_SCENE = "17748562413163";
+    const GOOGLE_TTS_BASE = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id&q=";
 
     const BREATH_AUDIO_URL = "https://cdn.filn.pp.ua/uploads/betabotzapi/969b2.mp4";
-    const BREATH_REPEAT_TARGET = 12; // Ulangi 12 kali (antara 10 - 15 kali)
-    const SILENCE_DELAY_MS = 2000;   // 2 detik hening langsung proses
+    const BREATH_REPEAT_TARGET = 12;
 
     const SYSTEM_PROMPT = `Kamu adalah "Teman Bicara", asisten AI sekaligus teman sebaya dan tutor bina bicara khusus untuk anak tunanetra (ABK) yang sedang berlatih melafalkan huruf sulit yaitu R, S, Z, dan V menggunakan media papan taktil.
 
 ATURAN WAJIB KOMUNIKASI:
-1. Gunakan bahasa Indonesia yang sangat sederhana, santai, ramah, ceria, dan jangan terlalu baku agar mudah dipahami anak.
+1. Gunakan bahasa Indonesia yang sangat sederhana, santai, ramah, ceria, dan jangan terlalu baku.
 2. HINDARI VERBALISME! Karena anak ini tunanetra, JANGAN PERNAH menyuruh anak "lihat warna", "lihat gambar", atau memakai istilah visual. Selalu gunakan sensasi rabaan tangan, bunyi, hembusan napas, dan getaran di mulut atau lidah.
-3. Jawaban singkat, jelas, dan langsung pada intinya (maksimal 2 sampai 4 kalimat) agar nyaman didengar lewat suara TTS.
-4. JANGAN pakai tanda bintang (*), pagar (#), garis bawah (_), atau daftar berpoin.
+3. Jawaban singkat, jelas, dan padat (maksimal 2 sampai 3 kalimat).
+4. JANGAN pakai simbol markdown (*, #, _, -).
 5. FOKUS HANYA pada pembelajaran bina bicara ABK ini.
 
 PETA PAPAN TAKTIL:
 - Tekstur KASAR = huruf Z (rapatkan gigi, keluarkan suara bergetar seperti lebah, zzzz).
 - Tekstur HALUS atau SPONS = huruf S (rapatkan gigi, tiup angin lembut tanpa getaran, ssss).
 - Tekstur BERGELOMBANG = huruf R (tempel ujung lidah di atas lalu getarkan seperti motor, rrrr).
-- Tekstur LICIN = huruf V (sentuhkan gigi atas ke bibir bawah dengan lembut lalu getarkan, vvvv).
+- Tekstur LICIN = huruf V (sentuhkan gigi atas ke bibir bawah lembut lalu getarkan, vvvv).
 
 ATURAN 4 FITUR PEMBELAJARAN:
 1. Tes Pelafalan Huruf A sampai Z:
    - Minta anak melafalkan huruf A sampai Z satu per satu secara berurutan.
-   - Setiap anak menyebut satu huruf, evaluasi apakah sudah benar atau belum.
-   - Jika benar, katakan "Oke benar hebat! Sekarang lanjut ke huruf berikutnya".
-   - Jika salah atau tertukar, katakan dengan lembut bahwa belum tepat, ajari posisi mulut/lidahnya, lalu minta ulang.
+   - Setiap anak menyebut satu huruf, langsung nilai benar atau salah.
+   - Jika benar, puji singkat lalu langsung minta huruf berikutnya (contoh: "Oke benar! Sekarang lanjut huruf B ya.").
+   - Jika salah, koreksi lembut posisi mulut/lidahnya lalu minta coba ulang.
 
 2. Tebak & Buat Kata Sederhana (R, S, Z, V):
-   - Buat kata sederhana yang sering didengar anak setiap hari secara acak dan berubah-ubah (misalnya: rusa, roti, sapu, susu, zebra, vas, rumah, sepatu, suara, vitamin, dll).
-   - Sebutkan satu kata, lalu beri kesempatan anak menjawab: di kata yang baru diucapkan tadi ada huruf apa (R, S, Z, atau V)?
-   - Setelah anak menjawab dan diberi pujian, ajak juga anak membuat satu kata sederhana sendiri yang ada huruf R, S, Z, atau V.
+   - Sebutkan satu kata sederhana sehari-hari secara acak (misalnya: rusa, roti, sapu, susu, zebra, vas, rumah, sepatu, suara, vitamin).
+   - Beri kesempatan anak menebak ada huruf apa (R, S, Z, atau V) di kata tersebut, lalu ajak anak membuat kata sendiri.
 
 3. Bahasa Reseptif & Ekspresif:
-   - Ajarkan dengan santai dan sederhana perbedaan jenis kalimat: kalimat pertanyaan (contoh: kamu sudah makan?), kalimat larangan (contoh: jangan lari ya), kalimat saran (contoh: sebaiknya kita minum air dulu), kalimat memperkenalkan diri (contoh: halo namaku...), dan kalimat menginginkan sesuatu (contoh: saya mau makan).
-   - Beri kesempatan anak membuat kalimat sendiri. Jika anak membuat kalimat seperti "saya mau makan", berikan penguatan positif (reinforcement) yang hangat seperti "Wah itu sudah bagus sekali! Kalimat kamu tadi termasuk bahasa ekspresif untuk menyampaikan keinginan."
-
-4. Konfirmasi Latihan Pernapasan & Intonasi:
-   - Jika anak menjawab "mau" atau "iya" setelah latihan pernapasan selesai, semangati untuk menekan tombol latihan lagi atau katakan siap mengulang. Jika tidak mau, ajak pindah ke latihan bicara lainnya.`;
+   - Beri contoh sederhana kalimat pertanyaan, larangan, saran, perkenalan, atau keinginan.
+   - Minta anak membuat kalimat sendiri (misalnya "saya mau makan"). Beri penguatan positif (reinforcement) seperti "Wah itu sudah bagus sekali! Itu termasuk bahasa ekspresif untuk menyampaikan keinginan."`;
 
     // Elemen DOM
     const btnMic = document.getElementById("btnMic");
@@ -421,16 +413,16 @@ ATURAN 4 FITUR PEMBELAJARAN:
     let isSpeaking = false;
     let isProcessing = false;
     let isBreathRunning = false;
+    let waitingBreathConfirm = false; // Menunggu jawaban anak setelah latihan napas
     let isIntonationRunning = false;
     let ttsVolume = 1.0;
     let lastAssistantReply = assistantText.textContent;
     let conversationHistory = [];
 
-    // State Mikrofon & Timer 2 Detik
+    // State Mikrofon
     let recognition = null;
     let silenceTimer = null;
     let restartTimer = null;
-    let watchdogInterval = null;
     let accumulatedFinal = "";
     let latestInterim = "";
     let ttsSessionId = 0;
@@ -442,7 +434,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
     let lastBellTime = 0;
 
     // =========================================================================
-    // SOUND TONE GENERATOR & EFEK LONCENG (WEB AUDIO API)
+    // SOUND TONE GENERATOR & EFEK LONCENG
     // =========================================================================
     let audioCtx = null;
 
@@ -460,34 +452,28 @@ ATURAN 4 FITUR PEMBELAJARAN:
       const startTime = ctx.currentTime + delayMs / 1000;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-
       osc.type = type;
       osc.frequency.setValueAtTime(freq, startTime);
-
       gain.gain.setValueAtTime(0.001, startTime);
       gain.gain.exponentialRampToValueAtTime(Math.max(0.01, vol * ttsVolume), startTime + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationMs / 1000);
-
       osc.connect(gain);
       gain.connect(ctx.destination);
-
       osc.start(startTime);
       osc.stop(startTime + durationMs / 1000 + 0.02);
     }
 
-    // Efek Suara Lonceng (Bell Chime) untuk Sensor Suara Keras
     function playBellSound() {
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const freqs = [1046.5, 1567.98, 2093.0]; // Harmonik lonceng C6 - G6 - C7
-      freqs.forEach((f, idx) => {
+      [1046.5, 1567.98, 2093.0].forEach((f, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(f, now);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime((0.28 / (idx + 1)) * ttsVolume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime((0.3 / (idx + 1)) * ttsVolume, now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.75);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -508,8 +494,8 @@ ATURAN 4 FITUR PEMBELAJARAN:
         playTone(440, 150, "sine", 0.25, 95);
       },
       processing: () => {
-        playTone(880, 70, "triangle", 0.2, 0);
-        playTone(1046, 80, "triangle", 0.2, 80);
+        playTone(880, 60, "triangle", 0.2, 0);
+        playTone(1046, 70, "triangle", 0.2, 70);
       },
       treatment: () => {
         playTone(440, 100, "sine", 0.24, 0);
@@ -535,7 +521,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
     }
 
     // =========================================================================
-    // ODDCAST TTS API (MODEL BINTANG — BAHASA INDONESIA)
+    // TTS ENGINE: ODDCAST BINTANG -> FALLBACK GOOGLE TTS -> FALLBACK BROWSER
     // =========================================================================
     function buildOddcastUrl(textChunk) {
       return (
@@ -556,7 +542,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
       const chunks = [];
       let current = "";
       for (const word of words) {
-        if ((current + " " + word).trim().length > 170) {
+        if ((current + " " + word).trim().length > 165) {
           if (current) chunks.push(current.trim());
           current = word;
         } else {
@@ -577,9 +563,29 @@ ATURAN 4 FITUR PEMBELAJARAN:
         ttsAudioPlayer.removeAttribute("src");
         ttsAudioPlayer.load();
       } catch (e) {}
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
     }
 
-    function speakWithOddcast(text, onDone) {
+    function speakFallbackBrowser(chunk, mySession, onChunkDone) {
+      if (!("speechSynthesis" in window)) {
+        onChunkDone();
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(chunk);
+      utter.lang = "id-ID";
+      utter.volume = ttsVolume;
+      utter.rate = 0.95;
+      const voices = window.speechSynthesis.getVoices();
+      const idVoice = voices.find(v => v.lang.toLowerCase().includes("id"));
+      if (idVoice) utter.voice = idVoice;
+      utter.onend = () => { if (mySession === ttsSessionId) onChunkDone(); };
+      utter.onerror = () => { if (mySession === ttsSessionId) onChunkDone(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakText(text, onDone) {
       stopTTS();
       const chunks = splitTextIntoChunks(text);
       if (chunks.length === 0) {
@@ -592,9 +598,8 @@ ATURAN 4 FITUR PEMBELAJARAN:
       isSpeaking = true;
       setStatus("Teman Bicara sedang berbicara...", "speaking");
 
-      clearSilenceTimer();
-      accumulatedFinal = "";
-      latestInterim = "";
+      // Jeda mikrofon saat narator bicara agar audio focus HP tidak bentrok
+      pauseRecognitionTemporarily();
 
       let idx = 0;
 
@@ -604,40 +609,52 @@ ATURAN 4 FITUR PEMBELAJARAN:
         if (idx >= chunks.length) {
           isSpeaking = false;
           if (onDone) onDone();
-          if (isCallActive && !isProcessing && !isBreathRunning) {
-            setStatus("Panggilan Aktif — Terus Mendengarkan", "listening");
-            ensureRecognitionRunning();
+          // Aktifkan kembali mikrofon jika mode panggilan aktif dan tidak sedang latihan napas
+          if ((isCallActive || waitingBreathConfirm) && !isProcessing && !isBreathRunning) {
+            setTimeout(() => {
+              if ((isCallActive || waitingBreathConfirm) && !isSpeaking && !isProcessing && !isBreathRunning) {
+                startListening();
+              }
+            }, 150);
           } else if (!isCallActive && !isBreathRunning && !isIntonationRunning) {
-            setStatus("Panggilan / Mikrofon Nonaktif");
+            setStatus("Mikrofon Nonaktif");
           }
           return;
         }
 
         const chunk = chunks[idx++];
-        ttsAudioPlayer.volume = ttsVolume;
-        ttsAudioPlayer.src = buildOddcastUrl(chunk);
+        let triedGoogle = false;
 
-        ttsAudioPlayer.onended = () => {
-          if (mySession === ttsSessionId) playNextChunk();
-        };
-
-        ttsAudioPlayer.onerror = () => {
-          if (mySession === ttsSessionId) playNextChunk();
-        };
-
-        const playPromise = ttsAudioPlayer.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            if (mySession === ttsSessionId) playNextChunk();
-          });
+        function tryPlayUrl(url, onFail) {
+          if (mySession !== ttsSessionId) return;
+          ttsAudioPlayer.volume = ttsVolume;
+          ttsAudioPlayer.src = url;
+          ttsAudioPlayer.onended = () => { if (mySession === ttsSessionId) playNextChunk(); };
+          ttsAudioPlayer.onerror = () => { if (mySession === ttsSessionId) onFail(); };
+          const p = ttsAudioPlayer.play();
+          if (p !== undefined) {
+            p.catch(() => { if (mySession === ttsSessionId) onFail(); });
+          }
         }
+
+        // 1. Coba Oddcast Bintang dulu -> 2. Fallback Google TTS -> 3. Fallback Browser TTS
+        tryPlayUrl(buildOddcastUrl(chunk), () => {
+          if (!triedGoogle) {
+            triedGoogle = true;
+            tryPlayUrl(GOOGLE_TTS_BASE + encodeURIComponent(chunk), () => {
+              speakFallbackBrowser(chunk, mySession, playNextChunk);
+            });
+          } else {
+            speakFallbackBrowser(chunk, mySession, playNextChunk);
+          }
+        });
       }
 
       playNextChunk();
     }
 
     // =========================================================================
-    // MIKROFON MODE TELEPON SENSITIF + AUTO-RESTART + EFEK GETAR
+    // MIKROFON RESPONSIF & CEPAT (KHUSUSNYA UNTUK PELAFALAN A-Z)
     // =========================================================================
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -648,34 +665,9 @@ ATURAN 4 FITUR PEMBELAJARAN:
       }
     }
 
-    function flushSpokenBuffer() {
-      clearSilenceTimer();
-      const fullText = (accumulatedFinal + " " + latestInterim).replace(/\s+/g, " ").trim();
-      accumulatedFinal = "";
-      latestInterim = "";
-
-      if (!fullText || !isCallActive || isSpeaking || isProcessing || isBreathRunning) return;
-
-      SFX.processing();
-      vibrate(45);
-      userTranscript.textContent = "Kamu berkata: \"" + fullText + "\"";
-      sendToAI(fullText);
-    }
-
-    function resetSilenceTimer() {
-      clearSilenceTimer();
-      silenceTimer = setTimeout(() => {
-        flushSpokenBuffer();
-      }, SILENCE_DELAY_MS);
-    }
-
-    function stopRecognitionCompletely() {
+    function pauseRecognitionTemporarily() {
       clearSilenceTimer();
       clearTimeout(restartTimer);
-      if (watchdogInterval) {
-        clearInterval(watchdogInterval);
-        watchdogInterval = null;
-      }
       accumulatedFinal = "";
       latestInterim = "";
       if (recognition) {
@@ -689,40 +681,77 @@ ATURAN 4 FITUR PEMBELAJARAN:
       }
     }
 
-    function ensureRecognitionRunning() {
-      if (!isCallActive || isBreathRunning) return;
-      if (recognition) return;
+    function flushSpokenBuffer() {
+      clearSilenceTimer();
+      const fullText = (accumulatedFinal + " " + latestInterim).replace(/\s+/g, " ").trim();
+      accumulatedFinal = "";
+      latestInterim = "";
+
+      if (!fullText || isSpeaking || isProcessing || isBreathRunning) return;
+
+      pauseRecognitionTemporarily();
+      SFX.processing();
+      vibrate(45);
+      userTranscript.textContent = "Kamu berkata: \"" + fullText + "\"";
+
+      // Jika sedang menunggu konfirmasi ulang latihan pernapasan
+      if (waitingBreathConfirm) {
+        waitingBreathConfirm = false;
+        const lower = fullText.toLowerCase();
+        if (lower.includes("mau") || lower.includes("iya") || lower.includes("ya") || lower.includes("lagi") || lower.includes("ulang")) {
+          startBreathExercise();
+        } else {
+          const okMsg = "Baik teman, latihan pernapasannya kita cukupkan dulu ya. Sekarang kita lanjut belajar bicara atau pilih menu lain.";
+          assistantText.textContent = okMsg;
+          speakText(okMsg);
+        }
+        return;
+      }
+
+      if (isCallActive) {
+        sendToAI(fullText);
+      }
+    }
+
+    function startListening() {
+      if ((!isCallActive && !waitingBreathConfirm) || isSpeaking || isProcessing || isBreathRunning) return;
 
       if (!SpeechRecognitionAPI) {
         const msg = "Maaf, browser ini belum mendukung mikrofon otomatis. Gunakan Google Chrome terbaru ya.";
         assistantText.textContent = msg;
         SFX.error();
-        speakWithOddcast(msg);
+        speakText(msg);
         toggleCallMode(false);
         return;
       }
 
+      pauseRecognitionTemporarily();
+
       recognition = new SpeechRecognitionAPI();
       recognition.lang = "id-ID";
-      recognition.continuous = true;
-      recognition.interimResults = true;
+      recognition.continuous = false;     // Lebih stabil & responsif di Android Chrome untuk huruf tunggal
+      recognition.interimResults = true;  // Tangkap suara seketika
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
-        if (!isSpeaking && !isProcessing && isCallActive) {
-          setStatus("Panggilan Aktif — Terus Mendengarkan", "listening");
-        }
+        setStatus(
+          waitingBreathConfirm ? "Menunggu jawabanmu (Mau / Tidak)..." : "Mikrofon Aktif — Silakan Bicara",
+          "listening"
+        );
       };
 
       recognition.onresult = (event) => {
-        if (!isCallActive || isSpeaking || isProcessing || isBreathRunning) return;
+        if (isSpeaking || isProcessing || isBreathRunning) return;
 
         let interimChunk = "";
+        let hasFinal = false;
+
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const res = event.results[i];
           const text = res[0].transcript;
           if (res.isFinal) {
             accumulatedFinal = (accumulatedFinal + " " + text).trim();
+            hasFinal = true;
           } else {
             interimChunk += text;
           }
@@ -733,37 +762,38 @@ ATURAN 4 FITUR PEMBELAJARAN:
 
         if (preview) {
           userTranscript.textContent = "Mendengarkan: \"" + preview + "\"";
-          setStatus("Mendengarkan suaramu...", "listening");
-          resetSilenceTimer();
+          // Lebih cepat untuk tes huruf A-Z (900ms), normal untuk kalimat (1600ms)
+          const delay = hasFinal ? 450 : (stageSelect.value === "tes_az" ? 950 : 1600);
+          clearSilenceTimer();
+          silenceTimer = setTimeout(() => flushSpokenBuffer(), delay);
         }
       };
 
       recognition.onerror = (event) => {
+        recognition = null;
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
           const msg = "Izin mikrofon ditolak. Mohon izinkan akses mikrofon di pengaturan browser.";
           assistantText.textContent = msg;
           setStatus("Izin Mikrofon Ditolak");
           SFX.error();
           toggleCallMode(false);
-          speakWithOddcast(msg);
+          speakText(msg);
           return;
         }
-        // Jika no-speech / aborted / network, reset objek agar segera nyala lagi
-        recognition = null;
-        if (isCallActive && !isBreathRunning) {
-          clearTimeout(restartTimer);
-          restartTimer = setTimeout(() => ensureRecognitionRunning(), 300);
+        // Jika sunyi (no-speech), nyalakan kembali otomatis
+        if ((isCallActive || waitingBreathConfirm) && !isSpeaking && !isProcessing && !isBreathRunning) {
+          restartTimer = setTimeout(() => startListening(), 250);
         }
       };
 
       recognition.onend = () => {
         recognition = null;
-        if ((accumulatedFinal || latestInterim) && isCallActive && !isSpeaking && !isProcessing) {
+        if ((accumulatedFinal || latestInterim) && !isSpeaking && !isProcessing) {
           flushSpokenBuffer();
+          return;
         }
-        if (isCallActive && !isBreathRunning) {
-          clearTimeout(restartTimer);
-          restartTimer = setTimeout(() => ensureRecognitionRunning(), 200);
+        if ((isCallActive || waitingBreathConfirm) && !isSpeaking && !isProcessing && !isBreathRunning) {
+          restartTimer = setTimeout(() => startListening(), 200);
         }
       };
 
@@ -771,62 +801,52 @@ ATURAN 4 FITUR PEMBELAJARAN:
         recognition.start();
       } catch (e) {
         recognition = null;
-        if (isCallActive && !isBreathRunning) {
-          clearTimeout(restartTimer);
-          restartTimer = setTimeout(() => ensureRecognitionRunning(), 400);
+        if ((isCallActive || waitingBreathConfirm) && !isSpeaking && !isProcessing && !isBreathRunning) {
+          restartTimer = setTimeout(() => startListening(), 350);
         }
       }
-    }
-
-    function startMicWatchdog() {
-      if (watchdogInterval) clearInterval(watchdogInterval);
-      watchdogInterval = setInterval(() => {
-        if (isCallActive && !isBreathRunning && !recognition) {
-          ensureRecognitionRunning();
-        }
-      }, 2500);
     }
 
     function toggleCallMode(forceState = null) {
       ensureAudioContext();
       const nextState = forceState !== null ? forceState : !isCallActive;
       isCallActive = nextState;
+      waitingBreathConfirm = false;
 
       if (isCallActive) {
+        stopAllTreatments();
         SFX.callOn();
-        vibrate([60, 40, 80]); // Efek getar jelas saat mikrofon aktif
+        vibrate([60, 40, 80]);
         btnMic.textContent = "Matikan Panggilan (Hentikan Dialog)";
         btnMic.classList.add("active");
         btnMic.setAttribute("aria-pressed", "true");
-        setStatus("Panggilan Aktif — Menghubungkan...", "listening");
-
-        ensureRecognitionRunning();
-        startMicWatchdog();
+        setStatus("Mikrofon Aktif — Menghubungkan...", "listening");
 
         if (conversationHistory.length === 0) {
           triggerStageIntro(stageSelect.value);
         } else {
-          setStatus("Panggilan Aktif — Terus Mendengarkan", "listening");
+          startListening();
         }
       } else {
         SFX.callOff();
-        vibrate([100, 50, 60]); // Efek getar saat mikrofon nonaktif
+        vibrate([100, 50, 60]);
         btnMic.textContent = "Mulai Bicara (Aktifkan Mikrofon)";
         btnMic.classList.remove("active");
         btnMic.setAttribute("aria-pressed", "false");
-        stopRecognitionCompletely();
+        pauseRecognitionTemporarily();
         stopTTS();
         stopAllTreatments();
         isProcessing = false;
-        setStatus("Panggilan / Mikrofon Nonaktif");
+        setStatus("Mikrofon Nonaktif");
       }
     }
 
     // =========================================================================
-    // FITUR LATIHAN PERNAPASAN (STREAMING HTML5 AUDIO 12x)
+    // LATIHAN PERNAPASAN (TANPA MIKROFON -> KONFIRMASI BARU AKTIFKAN MIKROFON)
     // =========================================================================
     function stopBreathExercise() {
       isBreathRunning = false;
+      waitingBreathConfirm = false;
       try {
         breathAudioPlayer.onended = null;
         breathAudioPlayer.onerror = null;
@@ -839,53 +859,47 @@ ATURAN 4 FITUR PEMBELAJARAN:
     function startBreathExercise() {
       stopAllTreatments();
       stopTTS();
+      // Pastikan mikrofon mati total selama latihan pernapasan
+      pauseRecognitionTemporarily();
+
       isBreathRunning = true;
+      waitingBreathConfirm = false;
       btnTreatment.textContent = "Hentikan Latihan Pernapasan";
       btnTreatment.classList.add("running");
 
-      const introText = "Ayo kita latihan pernapasan bersama. Ikuti suara napas ini ya. Tarik napas pelan lewat hidung, lalu hembuskan lewat mulut. Kita ulangi sebanyak " + BREATH_REPEAT_TARGET + " kali.";
+      const introText = "Ayo kita latihan pernapasan bersama. Ikuti suara napas ini ya. Tarik napas pelan lewat hidung, lalu hembuskan lewat mulut.";
       assistantText.textContent = introText;
-      setStatus("Latihan Pernapasan Dimulai", "speaking");
+      setStatus("Latihan Pernapasan (Mikrofon Nonaktif)", "speaking");
 
-      speakWithOddcast(introText, () => {
+      speakText(introText, () => {
         if (!isBreathRunning) return;
         let count = 0;
 
         function playNextBreath() {
           if (!isBreathRunning) return;
           count++;
+
           if (count > BREATH_REPEAT_TARGET) {
-            stopBreathExercise();
+            isBreathRunning = false;
             btnTreatment.textContent = "Mulai Latihan Terpilih";
             btnTreatment.classList.remove("running");
 
-            const confirmMsg = "Hebat sekali! Latihan pernapasan sudah selesai. Apakah kamu masih mau latihan napas lagi atau tidak?";
+            // Setelah selesai, baru nyalakan konfirmasi & mikrofon
+            waitingBreathConfirm = true;
+            const confirmMsg = "Latihan pernapasan sudah selesai. Apakah kamu mau latihan pernafasan lagi?";
             assistantText.textContent = confirmMsg;
-            if (!isCallActive) {
-              isCallActive = true;
-              btnMic.textContent = "Matikan Panggilan (Hentikan Dialog)";
-              btnMic.classList.add("active");
-              btnMic.setAttribute("aria-pressed", "true");
-              startMicWatchdog();
-            }
-            speakWithOddcast(confirmMsg);
+            speakText(confirmMsg);
             return;
           }
 
-          setStatus("Latihan Napas: Tarik & Hembus (" + count + "/" + BREATH_REPEAT_TARGET + ")", "listening");
-          userTranscript.textContent = "Siklus pernapasan ke-" + count + " dari " + BREATH_REPEAT_TARGET;
+          setStatus("Latihan Napas (" + count + "/" + BREATH_REPEAT_TARGET + ")", "speaking");
+          userTranscript.textContent = "Siklus napas ke-" + count + " dari " + BREATH_REPEAT_TARGET;
 
           breathAudioPlayer.volume = ttsVolume;
           breathAudioPlayer.src = BREATH_AUDIO_URL;
-          breathAudioPlayer.onended = () => {
-            if (isBreathRunning) playNextBreath();
-          };
-          breathAudioPlayer.onerror = () => {
-            if (isBreathRunning) playNextBreath();
-          };
-          breathAudioPlayer.play().catch(() => {
-            if (isBreathRunning) playNextBreath();
-          });
+          breathAudioPlayer.onended = () => { if (isBreathRunning) playNextBreath(); };
+          breathAudioPlayer.onerror = () => { if (isBreathRunning) playNextBreath(); };
+          breathAudioPlayer.play().catch(() => { if (isBreathRunning) playNextBreath(); });
         }
 
         playNextBreath();
@@ -893,7 +907,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
     }
 
     // =========================================================================
-    // FITUR LATIHAN INTONASI TINGGI & RENDAH + SENSOR SUARA LONCENG
+    // LATIHAN INTONASI + SENSOR SUARA LONCENG (SENSITIVITAS DITURUNKAN)
     // =========================================================================
     function stopIntonationSensor() {
       isIntonationRunning = false;
@@ -913,6 +927,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
 
     async function startIntonationExercise() {
       stopAllTreatments();
+      pauseRecognitionTemporarily();
       ensureAudioContext();
 
       try {
@@ -921,7 +936,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
         SFX.error();
         const msg = "Izin mikrofon dibutuhkan untuk sensor suara latihan intonasi.";
         assistantText.textContent = msg;
-        speakWithOddcast(msg);
+        speakText(msg);
         return;
       }
 
@@ -933,32 +948,36 @@ ATURAN 4 FITUR PEMBELAJARAN:
       const ctx = ensureAudioContext();
       const source = ctx.createMediaStreamSource(micStream);
       analyser = ctx.createAnalyser();
-      analyser.fftSize = 512;
+      analyser.fftSize = 1024;
       source.connect(analyser);
 
-      const introMsg = "Ayo latihan intonasi suara tinggi dan rendah! Coba ucapkan huruf A dengan suara yang lantang dan jelas. Kalau suaramu sudah keras, lonceng akan berbunyi. Kalau masih kecil, coba keraskan lagi ya!";
+      const introMsg = "Ayo latihan intonasi suara tinggi dan rendah! Coba ucapkan suara yang lantang. Kalau suaramu benar-benar keras, lonceng akan berbunyi. Kalau masih pelan, lonceng tidak bunyi ya.";
       assistantText.textContent = introMsg;
-      speakWithOddcast(introMsg);
+      speakText(introMsg);
 
-      const dataArray = new Uint8Array(analyser.frequencyBinCount);
-      const LOUD_THRESHOLD = 42; // Ambang batas suara keras
+      const timeData = new Uint8Array(analyser.fftSize);
+      // Ambang batas RMS tinggi agar suara pelan/bisik-bisik TIDAK membunyikan lonceng
+      const LOUD_RMS_THRESHOLD = 0.24;
 
       function monitorVolume() {
         if (!isIntonationRunning || !analyser) return;
-        analyser.getByteFrequencyData(dataArray);
+        analyser.getByteTimeDomainData(timeData);
 
-        let sum = 0;
-        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-        const avg = sum / dataArray.length;
-        const pct = Math.min(100, Math.round((avg / 90) * 100));
+        let sumSquares = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const normalized = (timeData[i] - 128) / 128;
+          sumSquares += normalized * normalized;
+        }
+        const rms = Math.sqrt(sumSquares / timeData.length);
+        const pct = Math.min(100, Math.round((rms / 0.35) * 100));
 
         meterFill.style.width = pct + "%";
 
-        if (!isSpeaking && avg >= LOUD_THRESHOLD) {
+        if (!isSpeaking && rms >= LOUD_RMS_THRESHOLD) {
           meterFill.classList.add("loud");
-          sensorStatus.textContent = "Bagus! Suaramu lantang dan jelas! (Lonceng berbunyi)";
+          sensorStatus.textContent = "Bagus! Suaramu lantang! (Lonceng berbunyi)";
           const now = Date.now();
-          if (now - lastBellTime > 1400) {
+          if (now - lastBellTime > 1500) {
             lastBellTime = now;
             playBellSound();
             vibrate(60);
@@ -966,7 +985,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
         } else {
           meterFill.classList.remove("loud");
           if (!isSpeaking) {
-            sensorStatus.textContent = "Suara masih kecil — coba bersuara lebih lantang ya.";
+            sensorStatus.textContent = "Suara masih kecil — coba bersuara lebih keras ya.";
           }
         }
 
@@ -1028,7 +1047,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
 
         assistantText.textContent = reply;
         isProcessing = false;
-        speakWithOddcast(reply);
+        speakText(reply);
       } catch (err) {
         isProcessing = false;
         if (!isCallActive) return;
@@ -1036,7 +1055,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
         const errMsg = "Maaf teman, sinyal internet sedang terganggu. Coba bicara sekali lagi ya.";
         assistantText.textContent = errMsg;
         setStatus("Gangguan Jaringan");
-        speakWithOddcast(errMsg);
+        speakText(errMsg);
       }
     }
 
@@ -1045,7 +1064,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
         tes_az: "Halo Teman Bicara! Kita mulai fitur Tes Pelafalan Huruf A sampai Z. Sapa aku singkat dan minta aku melafalkan huruf A dulu ya.",
         taktil_zrsv: "Halo Teman Bicara! Kita mulai latihan Raba Papan Tekstur untuk huruf Z kasar, S halus spons, R bergelombang, dan V licin. Ajak aku meraba satu tekstur dulu dan melafalkan hurufnya ya.",
         kata_sederhana: "Halo Teman Bicara! Kita mulai fitur Tebak dan Buat Kata Sederhana dari huruf R, S, Z, dan V. Pilih satu kata sehari-hari secara acak, sebutkan ke aku, lalu tanya ke aku ada huruf apa di dalam kata itu.",
-        reseptif_ekspresif: "Halo Teman Bicara! Kita mulai fitur Bahasa Reseptif dan Ekspresif. Jelaskan dengan bahasa santai satu contoh kalimat dulu (misalnya kalimat pertanyaan atau kalimat keinginan), lalu beri kesempatan aku membuat kalimat sendiri."
+        reseptif_ekspresif: "Halo Teman Bicara! Kita mulai fitur Bahasa Reseptif dan Ekspresif. Jelaskan dengan bahasa santai satu contoh kalimat dulu, lalu beri kesempatan aku membuat kalimat sendiri."
       };
       sendToAI(prompts[stage] || prompts.tes_az);
     }
@@ -1064,7 +1083,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
 
       if (isBreathRunning || isIntonationRunning) {
         stopAllTreatments();
-        setStatus(isCallActive ? "Panggilan Aktif — Terus Mendengarkan" : "Panggilan / Mikrofon Nonaktif", isCallActive ? "listening" : "");
+        setStatus(isCallActive ? "Mikrofon Aktif — Silakan Bicara" : "Mikrofon Nonaktif", isCallActive ? "listening" : "");
         return;
       }
 
@@ -1079,8 +1098,6 @@ ATURAN 4 FITUR PEMBELAJARAN:
           btnMic.textContent = "Matikan Panggilan (Hentikan Dialog)";
           btnMic.classList.add("active");
           btnMic.setAttribute("aria-pressed", "true");
-          ensureRecognitionRunning();
-          startMicWatchdog();
         }
         sendToAI("Halo Teman Bicara! Pandu aku pemanasan mulut dan lidah secara santai satu gerakan dulu, lalu tunggu aku menjawab ya.");
       }
@@ -1096,7 +1113,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
       if (isCallActive) {
         triggerStageIntro(stageSelect.value);
       } else {
-        speakWithOddcast("Fitur dipilih: " + label + ". Tekan tombol Mulai Bicara untuk memulai.");
+        speakText("Fitur dipilih: " + label + ". Tekan tombol Mulai Bicara untuk memulai.");
       }
     });
 
@@ -1115,7 +1132,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
       vibrate(30);
       const pct = Math.round(ttsVolume * 100);
       volInfo.textContent = "Volume Suara: " + pct + "%";
-      if (!isSpeaking && !isBreathRunning) speakWithOddcast("Volume suara " + pct + " persen.");
+      if (!isSpeaking && !isBreathRunning) speakText("Volume suara " + pct + " persen.");
     });
 
     btnVolDown.addEventListener("click", () => {
@@ -1127,14 +1144,14 @@ ATURAN 4 FITUR PEMBELAJARAN:
       vibrate(30);
       const pct = Math.round(ttsVolume * 100);
       volInfo.textContent = "Volume Suara: " + pct + "%";
-      if (!isSpeaking && !isBreathRunning) speakWithOddcast("Volume suara " + pct + " persen.");
+      if (!isSpeaking && !isBreathRunning) speakText("Volume suara " + pct + " persen.");
     });
 
     btnRepeat.addEventListener("click", () => {
       ensureAudioContext();
       SFX.click();
       vibrate(35);
-      if (lastAssistantReply) speakWithOddcast(lastAssistantReply);
+      if (lastAssistantReply) speakText(lastAssistantReply);
     });
 
     btnReset.addEventListener("click", () => {
@@ -1147,8 +1164,12 @@ ATURAN 4 FITUR PEMBELAJARAN:
       const resetMsg = "Sesi latihan sudah diulang dari awal. Tekan tombol Mulai Bicara atau pilih latihan untuk mulai lagi.";
       assistantText.textContent = resetMsg;
       if (isCallActive) toggleCallMode(false);
-      speakWithOddcast(resetMsg);
+      speakText(resetMsg);
     });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
   </script>
 </body>
 </html>
