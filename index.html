@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <title>Teman Bicara — Asisten AI Bina Bicara ABK</title>
+  <title>Teman Bicara — Asisten AI Bina Bicara Kamu😁</title>
   <style>
     :root {
       --surface: rgba(15, 23, 42, 0.88);
@@ -274,7 +274,7 @@
 <body>
   <main class="app">
     <header>
-      <h1>Teman Bicara ABK</h1>
+      <h1>Teman Bicara</h1>
       <div id="statusBadge" class="status-badge" aria-live="polite">
         Mikrofon Nonaktif
       </div>
@@ -455,7 +455,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
       return audioCtx;
     }
 
-    function playTone(freq, durationMs = 80, type = "sine", vol = 0.25, delayMs = 0) {
+    function playTone(freq, durationMs = 80, type = "sine", vol = 0.28, delayMs = 0) {
       const ctx = ensureAudioContext();
       if (!ctx) return;
       const startTime = ctx.currentTime + delayMs / 1000;
@@ -551,7 +551,7 @@ ATURAN 4 FITUR PEMBELAJARAN:
       const chunks = [];
       let current = "";
       for (const word of words) {
-        if ((current + " " + word).trim().length > 165) {
+        if ((current + " " + word).trim().length > 250) {
           if (current) chunks.push(current.trim());
           current = word;
         } else {
