@@ -1,1 +1,1980 @@
-p
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AndroLua+ / Jieshuo Lua 5.3 Decryptor</title>
+  <style>
+    /* =========================================================================
+       Design Tokens & Theme System (Light / Dark Auto + Manual Toggle)
+       ========================================================================= */
+    :root {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-elevated: #273549;
+      --bg-code: #0b1120;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-text: #082f49;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --info-bg: rgba(56, 189, 248, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-page: #f1f5f9;
+        --bg-surface: #ffffff;
+        --bg-elevated: #f8fafc;
+        --bg-code: #0f172a;
+        --border: #cbd5e1;
+        --border-strong: #94a3b8;
+        --text-primary: #0f172a;
+        --text-secondary: #334155;
+        --text-muted: #64748b;
+        --accent: #0284c7;
+        --accent-hover: #0369a1;
+        --accent-text: #ffffff;
+        --success: #15803d;
+        --success-bg: rgba(21, 128, 61, 0.1);
+        --warning: #b45309;
+        --warning-bg: rgba(180, 83, 9, 0.1);
+        --danger: #b91c1c;
+        --danger-bg: rgba(185, 28, 28, 0.1);
+        --info-bg: rgba(2, 132, 199, 0.1);
+        --shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
+      }
+    }
+
+    :root[data-theme="light"] {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-code: #0f172a;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-text: #ffffff;
+      --success: #15803d;
+      --success-bg: rgba(21, 128, 61, 0.1);
+      --warning: #b45309;
+      --warning-bg: rgba(180, 83, 9, 0.1);
+      --danger: #b91c1c;
+      --danger-bg: rgba(185, 28, 28, 0.1);
+      --info-bg: rgba(2, 132, 199, 0.1);
+      --shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); }
+
+    /* Focus Ring for Keyboard Accessibility */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .container { padding: 1.5rem 2rem 3rem; }
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0.25rem 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 42px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
+    }
+
+    /* File Upload & Textarea */
+    .input-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .file-label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 42px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .file-label:hover {
+      border-color: var(--accent);
+    }
+
+    .file-label input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .file-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    textarea, input[type="text"], input[type="search"] {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 0.75rem;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus, input[type="search"]:focus {
+      border-color: var(--accent);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+    }
+
+    /* Live Status Banner */
+    .status-banner {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--info-bg);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .status-banner.success {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .status-banner.error {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .status-banner.warning {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    .status-steps {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .status-steps li {
+      margin-bottom: 0.2rem;
+    }
+
+    /* Stats Bar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    /* Tabs */
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      min-height: 40px;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .panel-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .code-viewer {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 560px;
+      overflow-y: auto;
+      white-space: pre;
+      margin: 0;
+    }
+
+    /* Constants Table */
+    .const-table-wrap {
+      overflow-x: auto;
+      max-height: 520px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-elevated);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    td.mono {
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--info-bg);
+      color: var(--accent);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      box-shadow: var(--shadow);
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>AndroLua+ / Jieshuo Lua 5.3 Decryptor</h1>
+        <p>Dekripsi, pembersihan bytecode, dan analisis skrip Lua 5.3 sepenuhnya di browser (100% sisi klien).</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Ganti tema gelap atau terang">
+          Tema: Otomatis
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Bagian Input -->
+      <section class="card" aria-labelledby="input-heading">
+        <div class="card-header">
+          <h2 id="input-heading">1. Input Skrip Terenkripsi</h2>
+          <span class="badge">Lua 5.3 • Offline</span>
+        </div>
+
+        <div class="input-controls">
+          <label class="file-label" for="fileInput">
+            <span>Pilih File (.lua / .txt)</span>
+            <input type="file" id="fileInput" accept=".lua,.txt,*/*" aria-label="Unggah file Lua terenkripsi" />
+          </label>
+          <span id="fileMeta" class="file-meta">Belum ada file dipilih (dibaca sebagai byte mentah Latin-1).</span>
+        </div>
+
+        <label class="field-label" for="luaInput">
+          Atau tempel konten Lua terenkripsi (contoh: <code>=ICd1f...</code>, <code>loadstring("=...")()</code>, <code>("\61...")</code>, atau wrapper AES <code>_B64=...</code>):
+        </label>
+        <textarea
+          id="luaInput"
+          rows="7"
+          spellcheck="false"
+          placeholder='Tempel isi file main.lua di sini...'
+        ></textarea>
+
+        <div class="action-row">
+          <button type="button" id="decryptBtn" class="btn btn-primary">
+            Dekripsi Sekarang
+          </button>
+          <button type="button" id="clearBtn" class="btn">
+            Bersihkan
+          </button>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+          Siap memproses skrip AndroLua+ / Jieshuo Lua 5.3.
+        </div>
+      </section>
+
+      <!-- Bagian Hasil -->
+      <section class="card" id="outputSection" aria-labelledby="output-heading">
+        <div class="card-header">
+          <h2 id="output-heading">2. Hasil Dekripsi &amp; Analisis</h2>
+          <button type="button" id="downloadLuacBtn" class="btn btn-success btn-sm" disabled>
+            Unduh Bytecode Bersih (.luac)
+          </button>
+        </div>
+
+        <!-- Ringkasan Statistik -->
+        <div class="stats-grid" aria-label="Statistik hasil dekripsi">
+          <div class="stat-box">
+            <div class="stat-label">Lapisan Terdeteksi</div>
+            <div class="stat-value" id="statLayers">-</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Ukuran Bytecode</div>
+            <div class="stat-value" id="statSize">0 B</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Jumlah Fungsi</div>
+            <div class="stat-value" id="statFuncs">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">String Terdekripsi</div>
+            <div class="stat-value" id="statStrings">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Instruksi Mati Dibersihkan</div>
+            <div class="stat-value" id="statPatched">0</div>
+          </div>
+        </div>
+
+        <!-- Navigasi Tab -->
+        <div class="tablist" role="tablist" aria-label="Tampilan hasil analisis">
+          <button type="button" class="tab-btn" role="tab" id="tab-pseudo" aria-selected="true" aria-controls="panel-pseudo">
+            Pseudo-Lua (Rekonstruksi)
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-disasm" aria-selected="false" aria-controls="panel-disasm">
+            Disassembly Lua 5.3
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-strings" aria-selected="false" aria-controls="panel-strings">
+            Daftar String &amp; Konstanta
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-multiret" aria-selected="false" aria-controls="panel-multiret">
+            Alat Bantu (Collapse MULTRET)
+          </button>
+        </div>
+
+        <!-- Tab 1: Pseudo-Lua -->
+        <div id="panel-pseudo" class="tab-panel" role="tabpanel" aria-labelledby="tab-pseudo">
+          <div class="panel-toolbar">
+            <span id="pseudoSourceBadge" class="file-meta">Rekonstruksi dari bytecode Lua 5.3.</span>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" id="copyPseudoBtn" class="btn btn-sm" disabled>Salin Kode</button>
+              <button type="button" id="downloadLuaBtn" class="btn btn-sm" disabled>Unduh .lua</button>
+            </div>
+          </div>
+          <pre id="pseudoOutput" class="code-viewer">-- Hasil rekonstruksi Pseudo-Lua atau sumber asli (Layer 6 Inflater) akan muncul di sini.</pre>
+        </div>
+
+        <!-- Tab 2: Disassembly Lua 5.3 -->
+        <div id="panel-disasm" class="tab-panel" role="tabpanel" aria-labelledby="tab-disasm" hidden>
+          <div class="panel-toolbar">
+            <span class="file-meta">Disassembly lengkap 47 opcode Lua 5.3 (MOVE s/d EXTRAARG).</span>
+            <button type="button" id="copyDisasmBtn" class="btn btn-sm" disabled>Salin Disassembly</button>
+          </div>
+          <pre id="disasmOutput" class="code-viewer">; Disassembly bytecode Lua 5.3 akan muncul di sini.</pre>
+        </div>
+
+        <!-- Tab 3: Daftar String & Konstanta -->
+        <div id="panel-strings" class="tab-panel" role="tabpanel" aria-labelledby="tab-strings" hidden>
+          <div class="panel-toolbar">
+            <label for="constSearch" class="field-label" style="margin:0; flex:1; min-width:220px;">
+              <input type="search" id="constSearch" placeholder="Cari string, angka, nama lokal, atau upvalue..." aria-label="Cari string dan konstanta" />
+            </label>
+            <span id="constCountLabel" class="file-meta">0 item</span>
+          </div>
+          <div class="const-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:70px;">#</th>
+                  <th style="width:130px;">Kategori</th>
+                  <th style="width:120px;">Fungsi</th>
+                  <th>Nilai</th>
+                </tr>
+              </thead>
+              <tbody id="constTableBody">
+                <tr>
+                  <td colspan="4" style="color:var(--text-muted); text-align:center;">Belum ada data konstanta.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 4: Alat Bantu Collapse MULTRET -->
+        <div id="panel-multiret" class="tab-panel" role="tabpanel" aria-labelledby="tab-multiret" hidden>
+          <p class="file-meta" style="margin-top:0;">
+            Tempel hasil dekompilasi <code>unluac</code> yang memiliki rantai register <code>MULTRET</code> panjang (<code>L8_1, L9_1, ..., L173_1</code>) agar tidak memicu galat <em>too many registers</em> pada <code>luac5.3</code>.
+          </p>
+          <label class="field-label" for="multiretInput">Kode Lua dari unluac:</label>
+          <textarea id="multiretInput" rows="8" spellcheck="false" placeholder="Tempel hasil dekompilasi unluac di sini..."></textarea>
+          <div class="action-row">
+            <button type="button" id="collapseBtn" class="btn btn-primary btn-sm">Ringkas Rantai MULTRET</button>
+            <button type="button" id="copyMultiretBtn" class="btn btn-sm">Salin Hasil</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      AndroLua+ / Jieshuo Lua 5.3 Decryptor • Semua proses dekripsi &amp; dekompilasi berjalan lokal di browser Anda tanpa mengirim data ke server.
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================================
+         State Aplikasi
+         ========================================================================= */
+      const state = {
+        rawLatin1Input: null, // Menyimpan byte mentah dari file upload agar tidak rusak UTF-8
+        fileName: "output",
+        lastLuacBytes: null,
+        lastPseudoLua: "",
+        lastDisasm: "",
+        allConstants: []
+      };
+
+      /* =========================================================================
+         Utilitas Konversi Byte, Latin-1, UTF-8, Base64, Hex, Clipboard & Unduh
+         ========================================================================= */
+      function bytesToLatin1(bytes) {
+        let out = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return out;
+      }
+
+      function latin1ToBytes(str) {
+        const out = new Uint8Array(str.length);
+        for (let i = 0; i < str.length; i++) {
+          out[i] = str.charCodeAt(i) & 0xff;
+        }
+        return out;
+      }
+
+      const utf8Decoder = new TextDecoder("utf-8", { fatal: false });
+      function bytesToUtf8(bytes) {
+        return utf8Decoder.decode(bytes);
+      }
+
+      function base64ToBytes(b64) {
+        const cleaned = b64.replace(/\s+/g, "");
+        const padLen = (4 - (cleaned.length % 4)) % 4;
+        const padded = cleaned + "=".repeat(padLen);
+        const bin = atob(padded);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          out[i] = bin.charCodeAt(i);
+        }
+        return out;
+      }
+
+      function hexToBytes(hexStr) {
+        const clean = hexStr.trim();
+        if (clean.length % 2 !== 0) throw new Error("Panjang string hex tidak genap.");
+        const out = new Uint8Array(clean.length / 2);
+        for (let i = 0; i < out.length; i++) {
+          out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+      }
+
+      function isHexBytes(bytes) {
+        if (!bytes || bytes.length === 0) return false;
+        for (let i = 0; i < bytes.length; i++) {
+          const c = bytes[i];
+          const ok = (c >= 48 && c <= 57) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102);
+          if (!ok) return false;
+        }
+        return true;
+      }
+
+      function escapeLuaString(str) {
+        let out = '"';
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          const code = str.charCodeAt(i);
+          if (ch === "\\") out += "\\\\";
+          else if (ch === '"') out += '\\"';
+          else if (ch === "\n") out += "\\n";
+          else if (ch === "\r") out += "\\r";
+          else if (ch === "\t") out += "\\t";
+          else if (code < 32 || code === 127) out += "\\" + code;
+          else out += ch;
+        }
+        return out + '"';
+      }
+
+      function isValidLuaIdent(str) {
+        return /^[A-Za-z_][A-Za-z0-9_]*$/.test(str) && ![
+          "and","break","do","else","elseif","end","false","for","function","goto",
+          "if","in","local","nil","not","or","repeat","return","then","true","until","while"
+        ].includes(str);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function copyTextFallback(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Berhasil disalin ke papan klip!");
+        } catch (err) {
+          showToast("Gagal menyalin teks.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      /* =========================================================================
+         Kriptografi: Pure JS MD5 (RFC 1321), Web Crypto SHA-256 & AES-256-CBC
+         ========================================================================= */
+      function md5Bytes(inputBytes) {
+        const s = [
+          7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
+          5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+          4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,
+          6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21
+        ];
+        const K = new Uint32Array(64);
+        for (let i = 0; i < 64; i++) {
+          K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0;
+        }
+
+        const origLen = inputBytes.length;
+        const bitLen = origLen * 8;
+        const padLen = ((56 - ((origLen + 1) % 64)) + 64) % 64;
+        const buf = new Uint8Array(origLen + 1 + padLen + 8);
+        buf.set(inputBytes, 0);
+        buf[origLen] = 0x80;
+
+        const dv = new DataView(buf.buffer);
+        dv.setUint32(buf.length - 8, bitLen >>> 0, true);
+        dv.setUint32(buf.length - 4, Math.floor(bitLen / 0x100000000) >>> 0, true);
+
+        let a0 = 0x67452301 >>> 0;
+        let b0 = 0xefcdab89 >>> 0;
+        let c0 = 0x98badcfe >>> 0;
+        let d0 = 0x10325476 >>> 0;
+        const M = new Uint32Array(16);
+
+        for (let offset = 0; offset < buf.length; offset += 64) {
+          for (let j = 0; j < 16; j++) {
+            M[j] = dv.getUint32(offset + j * 4, true);
+          }
+          let A = a0, B = b0, C = c0, D = d0;
+          for (let i = 0; i < 64; i++) {
+            let F, g;
+            if (i < 16) {
+              F = (B & C) | (~B & D);
+              g = i;
+            } else if (i < 32) {
+              F = (D & B) | (~D & C);
+              g = (5 * i + 1) % 16;
+            } else if (i < 48) {
+              F = B ^ C ^ D;
+              g = (3 * i + 5) % 16;
+            } else {
+              F = C ^ (B | ~D);
+              g = (7 * i) % 16;
+            }
+            F = (F + A + K[i] + M[g]) >>> 0;
+            A = D;
+            D = C;
+            C = B;
+            B = (B + ((F << s[i]) | (F >>> (32 - s[i])))) >>> 0;
+          }
+          a0 = (a0 + A) >>> 0;
+          b0 = (b0 + B) >>> 0;
+          c0 = (c0 + C) >>> 0;
+          d0 = (d0 + D) >>> 0;
+        }
+
+        const digest = new Uint8Array(16);
+        const outDv = new DataView(digest.buffer);
+        outDv.setUint32(0, a0, true);
+        outDv.setUint32(4, b0, true);
+        outDv.setUint32(8, c0, true);
+        outDv.setUint32(12, d0, true);
+        return digest;
+      }
+
+      async function sha256Bytes(bytes) {
+        const hash = await crypto.subtle.digest("SHA-256", bytes);
+        return new Uint8Array(hash);
+      }
+
+      async function aes256CbcDecrypt(ctBytes, keyBytes, ivBytes) {
+        const key = await crypto.subtle.importKey(
+          "raw",
+          keyBytes,
+          { name: "AES-CBC" },
+          false,
+          ["decrypt"]
+        );
+        const plain = await crypto.subtle.decrypt(
+          { name: "AES-CBC", iv: ivBytes },
+          key,
+          ctBytes
+        );
+        return new Uint8Array(plain);
+      }
+
+      /* =========================================================================
+         Dekompresi zlib / deflate-raw via DecompressionStream
+         ========================================================================= */
+      async function decompressStreamBytes(bytes, format) {
+        if (typeof DecompressionStream === "undefined") {
+          throw new Error("Browser ini belum mendukung DecompressionStream API.");
+        }
+        const ds = new DecompressionStream(format);
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const chunks = [];
+        const reader = ds.readable.getReader();
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+        }
+        const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+        const out = new Uint8Array(totalLen);
+        let pos = 0;
+        for (const c of chunks) {
+          out.set(c, pos);
+          pos += c.length;
+        }
+        return out;
+      }
+
+      async function zlibDecompress(bytes) {
+        try {
+          return await decompressStreamBytes(bytes, "deflate");
+        } catch (err) {
+          // Fallback ke deflate-raw dengan melewati 2-byte header zlib
+          return await decompressStreamBytes(bytes.subarray(2), "deflate-raw");
+        }
+      }
+
+      /* =========================================================================
+         Layer 1: AES-256-CBC Lua Wrapper
+         ========================================================================= */
+      async function decryptAesWrapper(text) {
+        if (!text.includes("_B64=") || !text.includes("_K1=") || !text.includes("_IV=")) {
+          return null;
+        }
+        const m1 = parseInt(text.match(/_M1=(\d+)/)[1], 10);
+        const m2 = parseInt(text.match(/_M2=(\d+)/)[1], 10);
+        const k1 = text.match(/_K1=\{([^}]+)\}/)[1].split(",").map(x => parseInt(x.trim(), 10));
+        const k2 = text.match(/_K2=\{([^}]+)\}/)[1].split(",").map(x => parseInt(x.trim(), 10));
+        const ivB64 = text.match(/_IV='([^']+)'/)[1];
+        const b64Data = text.match(/_B64='([^']+)'/)[1];
+
+        const aesKey = new Uint8Array([
+          ...k1.map(x => (x ^ m1) & 0xff),
+          ...k2.map(x => (x ^ m2) & 0xff)
+        ]);
+        const iv = base64ToBytes(ivB64);
+        const ct = base64ToBytes(b64Data);
+        const plain = await aes256CbcDecrypt(ct, aesKey, iv);
+        return bytesToLatin1(plain).trim();
+      }
+
+      /* =========================================================================
+         Layer 7: Decimal-Escaped loadstring("\61...")
+         ========================================================================= */
+      function extractDecimalEscapedEq(text) {
+        const m = text.match(/\(\s*"((?:\\\d{1,3})+)"\s*\)/);
+        if (!m) return null;
+        const nums = [...m[1].matchAll(/\\(\d{1,3})/g)].map(x => parseInt(x[1], 10) & 0xff);
+        const decoded = bytesToLatin1(new Uint8Array(nums));
+        return decoded.startsWith("=") ? decoded : null;
+      }
+
+      /* =========================================================================
+         Layer 2: AndroLua+ `=` Encoding
+         ========================================================================= */
+      async function decodeAndroluaEq(s) {
+        const trimmed = s.trim();
+        if (!trimmed.startsWith("=")) {
+          throw new Error("Payload tidak diawali karakter '=' khas AndroLua+.");
+        }
+        const cleanB64 = "H" + trimmed.slice(1).replace(/\s+/g, "");
+        const v7 = base64ToBytes(cleanB64);
+        const v16 = new Uint8Array(v7.length);
+        let v30 = 0;
+        for (let i = 0; i < v7.length; i++) {
+          v30 ^= v7[i];
+          v16[i] = v30;
+        }
+        v16[0] = 120; // 0x78 ('x')
+        return await zlibDecompress(v16);
+      }
+
+      /* =========================================================================
+         Layer 3: Lua 5.3 xLoadString String Decryption (Exact Port)
+         ========================================================================= */
+      function xdecryptStr(buf) {
+        const n = buf.length;
+        if (n === 0) return new Uint8Array(0);
+        const b = new Uint8Array(buf);
+        if (n <= 40) {
+          if (n >= 2) {
+            const v6 = (n % 255) ^ b[0];
+            const v7 = n + v6;
+            let v8 = v6 + 2 * n;
+            for (let i = 1; i < n; i++) {
+              b[i] ^= v8 % 255;
+              v8 += v7;
+            }
+          }
+          b[0] ^= n % 255;
+        } else {
+          const v12 = b[0];
+          let v11 = n;
+          const v15 = v12 ^ (n % 255);
+          for (let i = 1; i < n; i++) {
+            v11 += v15 + n;
+            b[i] ^= v11 % 255;
+          }
+          b[0] ^= n % 255;
+        }
+        return b;
+      }
+
+      /* =========================================================================
+         Layer 3 & 5: patchLuac (Parser + xdecryptStr + BFS Dead-Code Cleaner)
+         ========================================================================= */
+      function patchLuac(inputBytes) {
+        const out = new Uint8Array(inputBytes);
+        const dv = new DataView(out.buffer, out.byteOffset, out.byteLength);
+
+        // Header Lua 5.3: size_t biasanya di offset 13 (4 atau 8 byte)
+        const sizeOfSizeT = (out.length > 14 && (out[13] === 4 || out[13] === 8)) ? out[13] : 4;
+        let pos = 34;
+
+        const allStrings = [];
+        const allConstants = [];
+        let funcCounter = 0;
+        let deadPatchedCount = 0;
+
+        function rb() {
+          const v = out[pos];
+          pos += 1;
+          return v;
+        }
+
+        function ri() {
+          const v = dv.getInt32(pos, true);
+          pos += 4;
+          return v;
+        }
+
+        function rSizeT() {
+          if (sizeOfSizeT === 8) {
+            const lo = dv.getUint32(pos, true);
+            const hi = dv.getUint32(pos + 4, true);
+            pos += 8;
+            return hi * 0x100000000 + lo;
+          }
+          return ri();
+        }
+
+        function rs(decrypt = true) {
+          let sz = rb();
+          if (sz === 255) {
+            sz = rSizeT();
+          }
+          if (sz === 0) return null;
+          sz -= 1;
+          const rp = pos;
+          const raw = out.subarray(pos, pos + sz);
+          pos += sz;
+          if (decrypt) {
+            const dec = xdecryptStr(raw);
+            out.set(dec, rp);
+            return dec;
+          }
+          return new Uint8Array(raw);
+        }
+
+        function walkFunc() {
+          const funcId = funcCounter++;
+          const funcName = funcId === 0 ? "main" : `func_${funcId}`;
+
+          const srcBytes = rs(true);
+          const source = srcBytes ? bytesToUtf8(srcBytes) : "";
+          if (srcBytes !== null) {
+            allStrings.push(srcBytes);
+            allConstants.push({ kind: "Source", func: funcName, value: source });
+          }
+
+          const lineDefined = ri();
+          const lastLineDefined = ri();
+          const numParams = rb();
+          const isVararg = rb();
+          const maxStackSize = rb();
+
+          const nc = ri();
+          const codePos = pos;
+          const code = new Uint32Array(nc);
+          for (let i = 0; i < nc; i++) {
+            code[i] = dv.getUint32(codePos + 4 * i, true);
+          }
+          pos += nc * 4;
+
+          // BFS reachability dari pc = 0 untuk membersihkan blok JMP mati / watermark
+          const reachable = new Set();
+          const queue = [0];
+          let qHead = 0;
+          while (qHead < queue.length) {
+            const pc = queue[qHead++];
+            if (pc < 0 || pc >= nc || reachable.has(pc)) continue;
+            reachable.add(pc);
+            const ins = code[pc];
+            const op = ins & 0x3f;
+            const sBx = ((ins >>> 14) & 0x3ffff) - 131071;
+
+            if (op === 30) { // JMP
+              queue.push(pc + 1 + sBx);
+            } else if (op === 31 || op === 32 || op === 33 || op === 34 || op === 35 || op === 41) {
+              queue.push(pc + 1);
+              queue.push(pc + 2);
+            } else if (op === 39 || op === 40 || op === 42) {
+              queue.push(pc + 1);
+              queue.push(pc + 1 + sBx);
+            } else if (op === 38) { // RETURN
+              // berhenti
+            } else if (op === 37) { // TAILCALL
+              queue.push(pc + 1);
+            } else if (op === 2) { // LOADKX
+              queue.push(pc + 1);
+              queue.push(pc + 2);
+            } else {
+              queue.push(pc + 1);
+            }
+          }
+
+          for (let pc = 0; pc < nc; pc++) {
+            if (!reachable.has(pc)) {
+              const replacement = (pc === nc - 1) ? 0x00800026 : 0x00000000;
+              dv.setUint32(codePos + 4 * pc, replacement, true);
+              code[pc] = replacement;
+              deadPatchedCount++;
+            }
+          }
+
+          // Konstanta
+          const nk = ri();
+          const constants = [];
+          for (let i = 0; i < nk; i++) {
+            const t = rb();
+            if (t === 0) {
+              constants.push({ type: "nil", value: null });
+            } else if (t === 1) {
+              const bv = rb() !== 0;
+              constants.push({ type: "boolean", value: bv });
+            } else if (t === 3) {
+              const num = dv.getFloat64(pos, true);
+              pos += 8;
+              constants.push({ type: "number", value: num });
+              allConstants.push({ kind: "Float", func: funcName, value: String(num) });
+            } else if (t === 19) {
+              const intVal = dv.getBigInt64(pos, true);
+              pos += 8;
+              constants.push({ type: "integer", value: intVal });
+              allConstants.push({ kind: "Integer", func: funcName, value: intVal.toString() });
+            } else if (t === 4 || t === 20) {
+              const st = rs(true);
+              const strVal = st ? bytesToUtf8(st) : "";
+              if (st !== null) {
+                allStrings.push(st);
+                allConstants.push({ kind: "String", func: funcName, value: strVal });
+              }
+              constants.push({ type: "string", value: strVal, raw: st });
+            } else {
+              constants.push({ type: "unknown", value: null });
+            }
+          }
+
+          // Upvalues
+          const nu = ri();
+          const upvalues = [];
+          for (let i = 0; i < nu; i++) {
+            const instack = rb();
+            const idx = rb();
+            upvalues.push({ instack, idx, name: "" });
+          }
+
+          // Nested Prototypes
+          const np = ri();
+          const protos = [];
+          for (let i = 0; i < np; i++) {
+            protos.push(walkFunc());
+          }
+
+          // Line info
+          const nl = ri();
+          const lineInfo = new Int32Array(nl);
+          for (let i = 0; i < nl; i++) {
+            lineInfo[i] = ri();
+          }
+
+          // Local variables
+          const nloc = ri();
+          const locVars = [];
+          for (let i = 0; i < nloc; i++) {
+            const st = rs(true);
+            const name = st ? bytesToUtf8(st) : "";
+            const startpc = ri();
+            const endpc = ri();
+            if (st !== null) {
+              allStrings.push(st);
+              allConstants.push({ kind: "Local", func: funcName, value: name });
+            }
+            locVars.push({ name, startpc, endpc });
+          }
+
+          // Upvalue names
+          const nupn = ri();
+          for (let i = 0; i < nupn; i++) {
+            const st = rs(true);
+            const name = st ? bytesToUtf8(st) : "";
+            if (st !== null) {
+              allStrings.push(st);
+              allConstants.push({ kind: "Upvalue", func: funcName, value: name });
+            }
+            if (i < upvalues.length) {
+              upvalues[i].name = name;
+            }
+          }
+
+          return {
+            id: funcId,
+            name: funcName,
+            source,
+            lineDefined,
+            lastLineDefined,
+            numParams,
+            isVararg,
+            maxStackSize,
+            code,
+            constants,
+            upvalues,
+            protos,
+            lineInfo,
+            locVars
+          };
+        }
+
+        const rootProto = walkFunc();
+        out[0] = 0x1b; // Patch \x1cLua -> \x1bLua
+
+        return {
+          luacBytes: out,
+          allStrings,
+          allConstants,
+          rootProto,
+          funcCount: funcCounter,
+          deadPatchedCount
+        };
+      }
+
+      /* =========================================================================
+         Layer 8: Two-Stage SHA-256/MD5 AES-256-CBC + Raw Deflate
+         ========================================================================= */
+      async function decryptTwoStageSha256Aes(text, loaderEq) {
+        const regex = /local\s+[A-Za-z0-9_]+\s*=\s*(?:\[\[([\s\S]{100,}?)\]\]|["']([A-Za-z0-9+/=\s]{100,})["'])/g;
+        const b64Vars = [];
+        let m;
+        while ((m = regex.exec(text)) !== null) {
+          const val = (m[1] || m[2] || "").replace(/\s+/g, "");
+          if (val.length >= 100) b64Vars.push(val);
+        }
+        if (b64Vars.length < 2) return null;
+
+        const loaderParsed = patchLuac(await decodeAndroluaEq(loaderEq));
+        const sList = loaderParsed.allStrings.map(b => bytesToLatin1(b));
+        const iv1Candidates = sList.filter(s => /^R_\d+$/.test(s));
+        if (iv1Candidates.length === 0) return null;
+
+        const ct1 = base64ToBytes(b64Vars[0]);
+        const ct2 = base64ToBytes(b64Vars[1]);
+        const key1 = await sha256Bytes(ct2);
+        const iv1 = md5Bytes(latin1ToBytes(iv1Candidates[0]));
+
+        const stage2Plain = await aes256CbcDecrypt(ct1, key1, iv1);
+        const stage2Eq = bytesToLatin1(stage2Plain).trim();
+        if (!stage2Eq.startsWith("=")) return null;
+
+        const stage2Parsed = patchLuac(await decodeAndroluaEq(stage2Eq));
+        const s2List = stage2Parsed.allStrings.map(b => bytesToLatin1(b));
+        const iv2Candidates = s2List.filter(s => /^S_\d+$/.test(s));
+        if (iv2Candidates.length === 0) return null;
+
+        const v = key1[0] + 1;
+        const k1 = (4411468 ^ (v * 4099)) >>> 0;
+        const k2 = (4464051 ^ (v * 8191)) >>> 0;
+        const key2Str = `false|false|false|C|C|C|function:|1423|${k1}|${k2}`;
+        const key2 = await sha256Bytes(latin1ToBytes(key2Str));
+        const iv2 = md5Bytes(latin1ToBytes(iv2Candidates[0]));
+
+        const rawDeflate = await aes256CbcDecrypt(ct2, key2, iv2);
+        const inflated = await decompressStreamBytes(rawDeflate, "deflate-raw");
+        return bytesToLatin1(inflated).trim();
+      }
+
+      /* =========================================================================
+         Layer 6: Embedded Base64 + zlib/Inflater Chunks
+         ========================================================================= */
+      async function tryExtractLayer6Inflater(allStrings) {
+        const strs = allStrings.map(b => bytesToLatin1(b));
+        const hasInflater = strs.some(s => s.includes("Inflater"));
+        const chunks = [];
+        for (const s of strs) {
+          const t = s.trim();
+          if (t.length >= 20 && /^[A-Za-z0-9+/=]+$/.test(t)) {
+            if (t.startsWith("eNr") || t.startsWith("eJw") || (hasInflater && t.length >= 40)) {
+              chunks.push(t);
+            }
+          }
+        }
+        if (chunks.length === 0) return null;
+
+        // Coba gabungan semua chunk, lalu coba satu per satu yang diawali eNr/eJw
+        const candidates = [chunks.join(""), ...chunks.filter(c => c.startsWith("eNr") || c.startsWith("eJw"))];
+        for (const b64 of candidates) {
+          try {
+            const raw = base64ToBytes(b64);
+            const decompressed = await zlibDecompress(raw);
+            const text = bytesToUtf8(decompressed);
+            if (text && text.length > 10) {
+              return text;
+            }
+          } catch (_) {
+            // lanjut kandidat berikutnya
+          }
+        }
+        return null;
+      }
+
+      /* =========================================================================
+         Disassembler Lua 5.3 Lengkap (47 Opcode: MOVE s/d EXTRAARG)
+         ========================================================================= */
+      const OPCODES = [
+        ["MOVE","ABC"],["LOADK","ABx"],["LOADKX","ABx"],["LOADBOOL","ABC"],["LOADNIL","ABC"],
+        ["GETUPVAL","ABC"],["GETTABUP","ABC"],["GETTABLE","ABC"],["SETTABUP","ABC"],["SETUPVAL","ABC"],
+        ["SETTABLE","ABC"],["NEWTABLE","ABC"],["SELF","ABC"],["ADD","ABC"],["SUB","ABC"],
+        ["MUL","ABC"],["MOD","ABC"],["POW","ABC"],["DIV","ABC"],["IDIV","ABC"],
+        ["BAND","ABC"],["BOR","ABC"],["BXOR","ABC"],["SHL","ABC"],["SHR","ABC"],
+        ["UNM","ABC"],["BNOT","ABC"],["NOT","ABC"],["LEN","ABC"],["CONCAT","ABC"],
+        ["JMP","AsBx"],["EQ","ABC"],["LT","ABC"],["LE","ABC"],["TEST","ABC"],
+        ["TESTSET","ABC"],["CALL","ABC"],["TAILCALL","ABC"],["RETURN","ABC"],["FORLOOP","AsBx"],
+        ["FORPREP","AsBx"],["TFORCALL","ABC"],["TFORLOOP","AsBx"],["SETLIST","ABC"],["CLOSURE","ABx"],
+        ["VARARG","ABC"],["EXTRAARG","Ax"]
+      ];
+
+      function formatConst(c) {
+        if (!c) return "nil";
+        if (c.type === "nil") return "nil";
+        if (c.type === "boolean") return c.value ? "true" : "false";
+        if (c.type === "number" || c.type === "integer") return String(c.value);
+        if (c.type === "string") return escapeLuaString(c.value);
+        return "nil";
+      }
+
+      function decodeInstruction(ins) {
+        const op = ins & 0x3f;
+        const A = (ins >>> 6) & 0xff;
+        const C = (ins >>> 14) & 0x1ff;
+        const B = (ins >>> 23) & 0x1ff;
+        const Bx = (ins >>> 14) & 0x3ffff;
+        const sBx = Bx - 131071;
+        const Ax = (ins >>> 6) & 0x3ffffff;
+        return { op, A, B, C, Bx, sBx, Ax };
+      }
+
+      function disassembleProto(proto, outLines = []) {
+        outLines.push(
+          `; === Function #${proto.id} (${proto.name}) | lines ${proto.lineDefined}-${proto.lastLineDefined} | params=${proto.numParams} vararg=${proto.isVararg} stack=${proto.maxStackSize} ===`
+        );
+
+        const rkComment = (v) => (v >= 256 ? formatConst(proto.constants[v - 256]) : `R${v}`);
+        const upName = (u) => (proto.upvalues[u] && proto.upvalues[u].name) ? proto.upvalues[u].name : `U${u}`;
+
+        for (let pc = 0; pc < proto.code.length; pc++) {
+          const ins = proto.code[pc];
+          const { op, A, B, C, Bx, sBx, Ax } = decodeInstruction(ins);
+          const info = OPCODES[op] || [`OP_${op}`, "ABC"];
+          const [name, mode] = info;
+          const line = pc < proto.lineInfo.length ? proto.lineInfo[pc] : 0;
+
+          let args = "";
+          if (mode === "ABC") args = `${A} ${B} ${C}`;
+          else if (mode === "ABx") args = `${A} ${Bx}`;
+          else if (mode === "AsBx") args = `${A} ${sBx}`;
+          else if (mode === "Ax") args = `${Ax}`;
+
+          let comment = "";
+          if (op === 1) comment = formatConst(proto.constants[Bx]); // LOADK
+          else if (op === 5 || op === 9) comment = upName(B); // GETUPVAL/SETUPVAL
+          else if (op === 6) comment = `${upName(B)}[${rkComment(C)}]`; // GETTABUP
+          else if (op === 8) comment = `${upName(A)}[${rkComment(B)}] = ${rkComment(C)}`; // SETTABUP
+          else if (op === 7 || op === 12) comment = `R${B}[${rkComment(C)}]`; // GETTABLE/SELF
+          else if (op === 10) comment = `R${A}[${rkComment(B)}] = ${rkComment(C)}`; // SETTABLE
+          else if (op === 30 || op === 39 || op === 40 || op === 42) comment = `to PC ${pc + 1 + sBx}`;
+          else if (op === 44) comment = `proto #${proto.protos[Bx] ? proto.protos[Bx].id : Bx}`;
+
+          const pcStr = String(pc).padStart(4, " ");
+          const lineStr = String(line).padStart(4, " ");
+          const opStr = name.padEnd(10, " ");
+          const argStr = args.padEnd(14, " ");
+          outLines.push(`  [${pcStr}] (L${lineStr})  ${opStr} ${argStr}${comment ? " ; " + comment : ""}`);
+        }
+        outLines.push("");
+        for (const child of proto.protos) {
+          disassembleProto(child, outLines);
+        }
+        return outLines.join("\n");
+      }
+
+      /* =========================================================================
+         Rekonstruktor Pseudo-Lua 5.3 (Bytecode -> Kode Lua Terbaca)
+         ========================================================================= */
+      function reconstructProto(proto, indent = "") {
+        const lines = [];
+        const regName = (r, pc) => {
+          for (const lv of proto.locVars) {
+            if (lv.startpc <= pc && pc <= lv.endpc && isValidLuaIdent(lv.name)) {
+              // Gunakan nama lokal jika tersedia
+            }
+          }
+          return `R${r}`;
+        };
+
+        // Bangun peta nama register dari locVars bila urutan cocok
+        const localByReg = new Map();
+        proto.locVars.forEach((lv, idx) => {
+          if (lv.name && isValidLuaIdent(lv.name) && !localByReg.has(idx)) {
+            localByReg.set(idx, lv.name);
+          }
+        });
+
+        const rName = (r) => localByReg.get(r) || `v${r}`;
+        const rkExpr = (v) => (v >= 256 ? formatConst(proto.constants[v - 256]) : rName(v));
+        const upName = (u) => {
+          const uv = proto.upvalues[u];
+          if (uv && uv.name) return uv.name;
+          if (u === 0 && proto.id === 0) return "_ENV";
+          return `upval_${u}`;
+        };
+
+        const fieldAccess = (obj, keyIdx) => {
+          if (keyIdx >= 256) {
+            const c = proto.constants[keyIdx - 256];
+            if (c && c.type === "string" && isValidLuaIdent(c.value)) {
+              if (obj === "_ENV") return c.value;
+              return `${obj}.${c.value}`;
+            }
+            return `${obj}[${formatConst(c)}]`;
+          }
+          return `${obj}[${rName(keyIdx)}]`;
+        };
+
+        const binOps = {
+          13: "+", 14: "-", 15: "*", 16: "%", 17: "^", 18: "/", 19: "//",
+          20: "&", 21: "|", 22: "~", 23: "<<", 24: ">>"
+        };
+        const unOps = { 25: "-", 26: "~", 27: "not ", 28: "#" };
+
+        for (let pc = 0; pc < proto.code.length; pc++) {
+          const ins = proto.code[pc];
+          const { op, A, B, C, Bx, sBx } = decodeInstruction(ins);
+
+          // Lewati NOP hasil pembersihan anti-decompiler (MOVE R0, R0)
+          if (ins === 0x00000000) continue;
+
+          if (op === 0) { // MOVE
+            lines.push(`${indent}${rName(A)} = ${rName(B)}`);
+          } else if (op === 1) { // LOADK
+            lines.push(`${indent}${rName(A)} = ${formatConst(proto.constants[Bx])}`);
+          } else if (op === 2) { // LOADKX
+            const nextIns = proto.code[pc + 1] || 0;
+            const ax = (nextIns >>> 6) & 0x3ffffff;
+            lines.push(`${indent}${rName(A)} = ${formatConst(proto.constants[ax])}`);
+            pc++;
+          } else if (op === 3) { // LOADBOOL
+            lines.push(`${indent}${rName(A)} = ${B !== 0 ? "true" : "false"}${C !== 0 ? " -- skip next" : ""}`);
+          } else if (op === 4) { // LOADNIL
+            const targets = [];
+            for (let r = A; r <= A + B; r++) targets.push(rName(r));
+            lines.push(`${indent}${targets.join(", ")} = nil`);
+          } else if (op === 5) { // GETUPVAL
+            lines.push(`${indent}${rName(A)} = ${upName(B)}`);
+          } else if (op === 6) { // GETTABUP
+            lines.push(`${indent}${rName(A)} = ${fieldAccess(upName(B), C)}`);
+          } else if (op === 7) { // GETTABLE
+            lines.push(`${indent}${rName(A)} = ${fieldAccess(rName(B), C)}`);
+          } else if (op === 8) { // SETTABUP
+            lines.push(`${indent}${fieldAccess(upName(A), B)} = ${rkExpr(C)}`);
+          } else if (op === 9) { // SETUPVAL
+            lines.push(`${indent}${upName(B)} = ${rName(A)}`);
+          } else if (op === 10) { // SETTABLE
+            lines.push(`${indent}${fieldAccess(rName(A), B)} = ${rkExpr(C)}`);
+          } else if (op === 11) { // NEWTABLE
+            lines.push(`${indent}${rName(A)} = {}`);
+          } else if (op === 12) { // SELF
+            lines.push(`${indent}${rName(A + 1)} = ${rName(B)}`);
+            lines.push(`${indent}${rName(A)} = ${fieldAccess(rName(B), C)}`);
+          } else if (binOps[op]) {
+            lines.push(`${indent}${rName(A)} = ${rkExpr(B)} ${binOps[op]} ${rkExpr(C)}`);
+          } else if (unOps[op]) {
+            lines.push(`${indent}${rName(A)} = ${unOps[op]}${rName(B)}`);
+          } else if (op === 29) { // CONCAT
+            const parts = [];
+            for (let r = B; r <= C; r++) parts.push(rName(r));
+            lines.push(`${indent}${rName(A)} = ${parts.join(" .. ")}`);
+          } else if (op === 30) { // JMP
+            lines.push(`${indent}goto pc_${pc + 1 + sBx}`);
+          } else if (op === 31 || op === 32 || op === 33) { // EQ, LT, LE
+            const cmp = op === 31 ? (A ? "~=" : "==") : op === 32 ? (A ? ">=" : "<") : (A ? ">" : "<=");
+            lines.push(`${indent}if ${rkExpr(B)} ${cmp} ${rkExpr(C)} then -- skip next if false`);
+          } else if (op === 34) { // TEST
+            lines.push(`${indent}if ${C ? "" : "not "}${rName(A)} then`);
+          } else if (op === 35) { // TESTSET
+            lines.push(`${indent}if ${C ? "" : "not "}${rName(B)} then ${rName(A)} = ${rName(B)} end`);
+          } else if (op === 36 || op === 37) { // CALL / TAILCALL
+            const args = [];
+            if (B === 0) args.push("...");
+            else for (let i = 1; i < B; i++) args.push(rName(A + i));
+            const callExpr = `${rName(A)}(${args.join(", ")})`;
+            if (op === 37) {
+              lines.push(`${indent}return ${callExpr}`);
+            } else if (C === 1) {
+              lines.push(`${indent}${callExpr}`);
+            } else if (C === 0) {
+              lines.push(`${indent}${rName(A)} = ${callExpr} -- MULTRET`);
+            } else {
+              const rets = [];
+              for (let i = 0; i < C - 1; i++) rets.push(rName(A + i));
+              lines.push(`${indent}${rets.join(", ")} = ${callExpr}`);
+            }
+          } else if (op === 38) { // RETURN
+            if (B === 1) {
+              if (pc < proto.code.length - 1) lines.push(`${indent}return`);
+            } else if (B === 0) {
+              lines.push(`${indent}return ${rName(A)}, ...`);
+            } else {
+              const rets = [];
+              for (let i = 0; i < B - 1; i++) rets.push(rName(A + i));
+              lines.push(`${indent}return ${rets.join(", ")}`);
+            }
+          } else if (op === 40) { // FORPREP
+            lines.push(`${indent}for ${rName(A + 3)} = ${rName(A)}, ${rName(A + 1)}, ${rName(A + 2)} do`);
+          } else if (op === 39) { // FORLOOP
+            lines.push(`${indent}end -- forloop -> pc_${pc + 1 + sBx}`);
+          } else if (op === 41) { // TFORCALL
+            const vars = [];
+            for (let i = 1; i <= C; i++) vars.push(rName(A + 2 + i));
+            lines.push(`${indent}${vars.join(", ")} = ${rName(A)}(${rName(A + 1)}, ${rName(A + 2)})`);
+          } else if (op === 42) { // TFORLOOP
+            lines.push(`${indent}if ${rName(A + 1)} ~= nil then ${rName(A)} = ${rName(A + 1)}; goto pc_${pc + 1 + sBx} end`);
+          } else if (op === 43) { // SETLIST
+            lines.push(`${indent}-- SETLIST ${rName(A)} (${B} items, block ${C})`);
+          } else if (op === 44) { // CLOSURE
+            const child = proto.protos[Bx];
+            if (child) {
+              const params = [];
+              for (let p = 0; p < child.numParams; p++) {
+                params.push(child.locVars[p] && isValidLuaIdent(child.locVars[p].name) ? child.locVars[p].name : `arg${p}`);
+              }
+              if (child.isVararg) params.push("...");
+              lines.push(`${indent}${rName(A)} = function(${params.join(", ")})`);
+              lines.push(reconstructProto(child, indent + "  "));
+              lines.push(`${indent}end`);
+            } else {
+              lines.push(`${indent}${rName(A)} = function() end -- proto #${Bx}`);
+            }
+          } else if (op === 45) { // VARARG
+            lines.push(`${indent}${rName(A)} = ...`);
+          }
+        }
+        return lines.join("\n");
+      }
+
+      /* =========================================================================
+         Alat Bantu: collapse_multiret_chains (Exact Port dari decrypt_androlua.py)
+         ========================================================================= */
+      function collapseMultiretChains(luaText) {
+        let result = luaText.replace(/^((?:L\d+_\d+,\s*){4,}L\d+_\d+)\s*=/gm, (m, g1) => {
+          const parts = g1.split(",").map(p => p.trim());
+          return (parts.length >= 5 ? parts[0] : g1) + " =";
+        });
+        result = result.replace(/\(((?:L\d+_\d+,\s*){4,}L\d+_\d+)\)/g, (m, g1) => {
+          const parts = g1.split(",").map(p => p.trim());
+          if (parts.length >= 5 && parts.every(p => /^L\d+_\d+$/.test(p))) {
+            return "(" + parts[parts.length - 1] + ")";
+          }
+          return m;
+        });
+        return result;
+      }
+
+      /* =========================================================================
+         Pipeline Dekripsi Utama
+         ========================================================================= */
+      async function runDecryptionPipeline(rawText) {
+        const layers = [];
+        const steps = [];
+        let text = rawText;
+
+        // Layer 1: AES-256-CBC Lua Wrapper
+        const aesInner = await decryptAesWrapper(text);
+        if (aesInner !== null) {
+          layers.push("Layer 1 (AES-256-CBC)");
+          steps.push("Berhasil mendekripsi wrapper AES-256-CBC (_K1/_K2/_M1/_M2/_IV/_B64).");
+          text = aesInner;
+        }
+
+        // Layer 7 & 8: Decimal-Escaped + Two-Stage SHA-256/MD5 AES-256-CBC + Raw Deflate
+        if (!text.trim().startsWith("=")) {
+          const decEq = extractDecimalEscapedEq(text);
+          if (decEq !== null) {
+            layers.push("Layer 7 (Decimal-Escaped)");
+            steps.push('Berhasil mengekstrak string decimal-escaped ("\\61...").');
+            const twoStage = await decryptTwoStageSha256Aes(text, decEq);
+            if (twoStage !== null) {
+              layers.push("Layer 8 (Two-Stage SHA256/MD5 AES + Deflate)");
+              steps.push("Berhasil mendekripsi Stage 1 & Stage 2 AES-256-CBC + Raw Deflate.");
+              text = twoStage;
+            } else {
+              text = decEq;
+            }
+          }
+        }
+
+        // Layer 2: loadstring("=...") atau raw =...
+        if (!text.trim().startsWith("=")) {
+          const m = text.match(/loadstring\(\s*"(=[\s\S]*?)"\s*\)/);
+          if (!m) {
+            throw new Error("Payload AndroLua+ berawalan '=' tidak ditemukan pada input.");
+          }
+          text = m[1];
+          steps.push('Mengekstrak payload "=" dari pemanggilan loadstring(...).');
+        }
+
+        layers.push("Layer 2 (AndroLua+ '=' + zlib)");
+        let luacBytes = await decodeAndroluaEq(text);
+        steps.push(`Berhasil mendekode AndroLua+ '=' & dekompresi zlib (${luacBytes.length} byte).`);
+
+        // Layer 3 & 5: xLoadString + BFS Dead-Code Cleaner
+        layers.push("Layer 3 & 5 (xLoadString + BFS Cleaner)");
+        let parsed = patchLuac(luacBytes);
+        steps.push(`Bytecode dipatch: ${parsed.funcCount} fungsi, ${parsed.allStrings.length} string didekripsi, ${parsed.deadPatchedCount} instruksi mati dibersihkan.`);
+
+        // Layer 4: CBC-XOR Hex Loader
+        if (
+          parsed.allStrings.length >= 2 &&
+          isHexBytes(parsed.allStrings[0]) &&
+          parsed.allStrings[0].length > 40
+        ) {
+          const kfStr = bytesToLatin1(hexToBytes(bytesToLatin1(parsed.allStrings[0])));
+          if (kfStr.startsWith("=")) {
+            layers.push("Layer 4 (CBC-XOR Hex Loader)");
+            const kfParsed = patchLuac(await decodeAndroluaEq(kfStr));
+            const key = kfParsed.allStrings[0];
+            const encBytes = hexToBytes(bytesToLatin1(parsed.allStrings[1]));
+            const iv = encBytes.subarray(0, 16);
+            const ct = encBytes.subarray(16);
+            let prev = iv;
+            const res = new Uint8Array(ct.length);
+            for (let i = 0; i < ct.length; i += 16) {
+              const blk = ct.subarray(i, i + 16);
+              for (let j = 0; j < blk.length; j++) {
+                res[i + j] = blk[j] ^ key[j % key.length] ^ prev[j];
+              }
+              prev = blk;
+            }
+            const padLen = res[res.length - 1];
+            const unpadded = (padLen > 0 && padLen <= 16) ? res.subarray(0, res.length - padLen) : res;
+            const decText = bytesToLatin1(unpadded);
+            if (decText.startsWith("=")) {
+              const innerLuac = await decodeAndroluaEq(decText);
+              parsed = patchLuac(innerLuac);
+              steps.push(`Berhasil mendekripsi Layer 4 CBC-XOR Hex Loader -> ${parsed.luacBytes.length} byte bytecode inti.`);
+            }
+          }
+        }
+
+        // Layer 6: Embedded Base64 + zlib/Inflater Chunks
+        const layer6Source = await tryExtractLayer6Inflater(parsed.allStrings);
+        if (layer6Source !== null) {
+          layers.push("Layer 6 (Inflater Source)");
+          steps.push("Ditemukan chunk Base64 + zlib/Inflater! Kode sumber Lua asli berhasil diekstrak langsung.");
+        }
+
+        return { layers, steps, parsed, layer6Source };
+      }
+
+      /* =========================================================================
+         Integrasi UI, Event Listeners, Tabel Konstanta & Aksesibilitas
+         ========================================================================= */
+      const fileInput = document.getElementById("fileInput");
+      const fileMeta = document.getElementById("fileMeta");
+      const luaInput = document.getElementById("luaInput");
+      const decryptBtn = document.getElementById("decryptBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const statusBanner = document.getElementById("statusBanner");
+      const downloadLuacBtn = document.getElementById("downloadLuacBtn");
+      const copyPseudoBtn = document.getElementById("copyPseudoBtn");
+      const downloadLuaBtn = document.getElementById("downloadLuaBtn");
+      const copyDisasmBtn = document.getElementById("copyDisasmBtn");
+      const pseudoOutput = document.getElementById("pseudoOutput");
+      const pseudoSourceBadge = document.getElementById("pseudoSourceBadge");
+      const disasmOutput = document.getElementById("disasmOutput");
+      const constSearch = document.getElementById("constSearch");
+      const constTableBody = document.getElementById("constTableBody");
+      const constCountLabel = document.getElementById("constCountLabel");
+
+      function setStatus(type, title, steps = []) {
+        statusBanner.className = "status-banner" + (type ? " " + type : "");
+        statusBanner.innerHTML = "";
+        const strong = document.createElement("strong");
+        strong.textContent = title;
+        statusBanner.appendChild(strong);
+        if (steps.length > 0) {
+          const ul = document.createElement("ul");
+          ul.className = "status-steps";
+          for (const st of steps) {
+            const li = document.createElement("li");
+            li.textContent = st;
+            ul.appendChild(li);
+          }
+          statusBanner.appendChild(ul);
+        }
+      }
+
+      function renderConstantsTable(filter = "") {
+        const q = filter.trim().toLowerCase();
+        const filtered = state.allConstants.filter(item =>
+          !q ||
+          item.value.toLowerCase().includes(q) ||
+          item.kind.toLowerCase().includes(q) ||
+          item.func.toLowerCase().includes(q)
+        );
+        constCountLabel.textContent = `${filtered.length} dari ${state.allConstants.length} item`;
+        constTableBody.innerHTML = "";
+
+        if (filtered.length === 0) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = '<td colspan="4" style="color:var(--text-muted); text-align:center;">Tidak ada konstanta yang cocok.</td>';
+          constTableBody.appendChild(tr);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach((item, idx) => {
+          const tr = document.createElement("tr");
+          const tdIdx = document.createElement("td");
+          tdIdx.textContent = String(idx + 1);
+          const tdKind = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = item.kind;
+          tdKind.appendChild(badge);
+          const tdFunc = document.createElement("td");
+          tdFunc.className = "mono";
+          tdFunc.textContent = item.func;
+          const tdVal = document.createElement("td");
+          tdVal.className = "mono";
+          tdVal.textContent = item.value;
+          tr.append(tdIdx, tdKind, tdFunc, tdVal);
+          frag.appendChild(tr);
+        });
+        constTableBody.appendChild(frag);
+      }
+
+      // Upload File (ArrayBuffer -> Latin-1 agar byte mentah 0x00-0xFF aman)
+      fileInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const buf = await file.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          const latin1 = bytesToLatin1(bytes);
+          state.rawLatin1Input = latin1;
+          state.fileName = file.name.replace(/\.[^.]+$/, "") || "output";
+          luaInput.value = latin1;
+          fileMeta.textContent = `File dimuat: ${file.name} (${bytes.length.toLocaleString("id-ID")} byte mentah).`;
+          setStatus("", `File "${file.name}" siap didekripsi.`);
+        } catch (err) {
+          setStatus("error", `Gagal membaca file: ${err.message}`);
+        }
+      });
+
+      // Jika pengguna mengetik/menempel manual di textarea, gunakan nilai textarea
+      luaInput.addEventListener("input", () => {
+        state.rawLatin1Input = null;
+      });
+
+      // Tombol Dekripsi Sekarang
+      decryptBtn.addEventListener("click", async () => {
+        const inputStr = state.rawLatin1Input !== null ? state.rawLatin1Input : luaInput.value;
+        if (!inputStr || !inputStr.trim()) {
+          setStatus("warning", "Silakan unggah file atau tempel skrip Lua terenkripsi terlebih dahulu.");
+          return;
+        }
+
+        decryptBtn.disabled = true;
+        setStatus("", "Sedang menganalisis lapisan enkripsi dan mendekripsi bytecode...");
+
+        try {
+          const { layers, steps, parsed, layer6Source } = await runDecryptionPipeline(inputStr);
+
+          state.lastLuacBytes = parsed.luacBytes;
+          state.allConstants = parsed.allConstants;
+
+          // Update Statistik
+          document.getElementById("statLayers").textContent = String(layers.length);
+          document.getElementById("statSize").textContent = `${parsed.luacBytes.length.toLocaleString("id-ID")} B`;
+          document.getElementById("statFuncs").textContent = String(parsed.funcCount);
+          document.getElementById("statStrings").textContent = String(parsed.allStrings.length);
+          document.getElementById("statPatched").textContent = String(parsed.deadPatchedCount);
+
+          // Tab 1: Pseudo-Lua atau Sumber Asli Layer 6
+          if (layer6Source !== null) {
+            state.lastPseudoLua = layer6Source;
+            pseudoSourceBadge.textContent = "Sumber asli Lua diekstrak langsung dari Layer 6 (Base64 + Inflater).";
+          } else {
+            state.lastPseudoLua =
+              `-- Rekonstruksi Pseudo-Lua 5.3 (${parsed.funcCount} fungsi, ${parsed.luacBytes.length} byte)\n` +
+              `-- Tips: Unduh .luac dan jalankan unluac-1.3.0.jar untuk dekompilasi struktural penuh.\n\n` +
+              reconstructProto(parsed.rootProto, "");
+            pseudoSourceBadge.textContent = "Rekonstruksi Pseudo-Lua dari bytecode Lua 5.3 yang telah dibersihkan.";
+          }
+          pseudoOutput.textContent = state.lastPseudoLua;
+
+          // Tab 2: Disassembly Lua 5.3
+          state.lastDisasm = disassembleProto(parsed.rootProto);
+          disasmOutput.textContent = state.lastDisasm;
+
+          // Tab 3: Konstanta
+          renderConstantsTable(constSearch.value);
+
+          // Aktifkan tombol ekspor
+          downloadLuacBtn.disabled = false;
+          copyPseudoBtn.disabled = false;
+          downloadLuaBtn.disabled = false;
+          copyDisasmBtn.disabled = false;
+
+          setStatus("success", `Dekripsi selesai! Lapisan: ${layers.join(" → ")}`, steps);
+        } catch (err) {
+          setStatus("error", `Gagal mendekripsi: ${err.message}`);
+        } finally {
+          decryptBtn.disabled = false;
+        }
+      });
+
+      // Tombol Bersihkan
+      clearBtn.addEventListener("click", () => {
+        state.rawLatin1Input = null;
+        state.lastLuacBytes = null;
+        state.lastPseudoLua = "";
+        state.lastDisasm = "";
+        state.allConstants = [];
+        fileInput.value = "";
+        luaInput.value = "";
+        fileMeta.textContent = "Belum ada file dipilih (dibaca sebagai byte mentah Latin-1).";
+        pseudoOutput.textContent = "-- Hasil rekonstruksi Pseudo-Lua atau sumber asli (Layer 6 Inflater) akan muncul di sini.";
+        disasmOutput.textContent = "; Disassembly bytecode Lua 5.3 akan muncul di sini.";
+        document.getElementById("statLayers").textContent = "-";
+        document.getElementById("statSize").textContent = "0 B";
+        document.getElementById("statFuncs").textContent = "0";
+        document.getElementById("statStrings").textContent = "0";
+        document.getElementById("statPatched").textContent = "0";
+        downloadLuacBtn.disabled = true;
+        copyPseudoBtn.disabled = true;
+        downloadLuaBtn.disabled = true;
+        copyDisasmBtn.disabled = true;
+        renderConstantsTable("");
+        setStatus("", "Form telah dibersihkan. Siap memproses skrip baru.");
+      });
+
+      // Ekspor & Salin
+      downloadLuacBtn.addEventListener("click", () => {
+        if (!state.lastLuacBytes) return;
+        triggerDownload(new Blob([state.lastLuacBytes], { type: "application/octet-stream" }), `${state.fileName}_clean.luac`);
+        showToast("Mengunduh bytecode .luac bersih...");
+      });
+
+      downloadLuaBtn.addEventListener("click", () => {
+        if (!state.lastPseudoLua) return;
+        triggerDownload(new Blob([state.lastPseudoLua], { type: "text/plain;charset=utf-8" }), `${state.fileName}_decrypted.lua`);
+        showToast("Mengunduh file .lua...");
+      });
+
+      copyPseudoBtn.addEventListener("click", () => copyTextFallback(state.lastPseudoLua));
+      copyDisasmBtn.addEventListener("click", () => copyTextFallback(state.lastDisasm));
+
+      // Pencarian Konstanta
+      constSearch.addEventListener("input", () => renderConstantsTable(constSearch.value));
+
+      // Tab 4: Collapse MULTRET
+      document.getElementById("collapseBtn").addEventListener("click", () => {
+        const ta = document.getElementById("multiretInput");
+        if (!ta.value.trim()) {
+          showToast("Tempel kode unluac terlebih dahulu.");
+          return;
+        }
+        ta.value = collapseMultiretChains(ta.value);
+        showToast("Rantai MULTRET berhasil diringkas!");
+      });
+
+      document.getElementById("copyMultiretBtn").addEventListener("click", () => {
+        const val = document.getElementById("multiretInput").value;
+        if (!val) return showToast("Tidak ada teks untuk disalin.");
+        copyTextFallback(val);
+      });
+
+      // Navigasi Tab Aksesibel (Klik + Panah Kiri/Kanan)
+      const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
+      const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      function activateTab(tab) {
+        tabButtons.forEach(btn => btn.setAttribute("aria-selected", btn === tab ? "true" : "false"));
+        tabPanels.forEach(panel => {
+          panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+        });
+      }
+
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener("click", () => activateTab(btn));
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") {
+            const next = tabButtons[(idx + 1) % tabButtons.length];
+            next.focus();
+            activateTab(next);
+          } else if (e.key === "ArrowLeft") {
+            const prev = tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length];
+            prev.focus();
+            activateTab(prev);
+          }
+        });
+      });
+
+      // Pengalih Tema (Otomatis -> Gelap -> Terang)
+      const themeBtn = document.getElementById("themeToggleBtn");
+      const themes = ["auto", "dark", "light"];
+      let themeIdx = 0;
+      themeBtn.addEventListener("click", () => {
+        themeIdx = (themeIdx + 1) % themes.length;
+        const mode = themes[themeIdx];
+        if (mode === "auto") {
+          document.documentElement.removeAttribute("data-theme");
+          themeBtn.textContent = "Tema: Otomatis";
+        } else if (mode === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          themeBtn.textContent = "Tema: Gelap";
+        } else {
+          document.documentElement.setAttribute("data-theme", "light");
+          themeBtn.textContent = "Tema: Terang";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+```
