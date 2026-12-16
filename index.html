@@ -2,1990 +2,1174 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>AndroLua+ / Jieshuo Lua 5.3 Decompiler &amp; Decryptor v3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Teman Bicara — Asisten AI Bina Bicara ABK</title>
   <style>
-    /* =========================================================================
-       Design Tokens — Mode Gelap Mobile-First (Android & Desktop)
-       ========================================================================= */
     :root {
-      --bg-page: #090d16;
-      --bg-surface: #111827;
-      --bg-elevated: #1e293b;
-      --bg-code: #060a12;
-      --border: #243044;
-      --border-strong: #374863;
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent: #06b6d4;
-      --accent-hover: #0891b2;
-      --accent-text: #041d24;
-      --emerald: #10b981;
-      --emerald-hover: #059669;
-      --emerald-bg: rgba(16, 185, 129, 0.14);
-      --cyan-bg: rgba(6, 182, 212, 0.14);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.14);
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.14);
-      --purple: #c084fc;
-      --purple-bg: rgba(192, 132, 252, 0.14);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.55);
-      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-
-      --hl-kw: #c084fc;
-      --hl-str: #34d399;
-      --hl-num: #fbbf24;
-      --hl-cmt: #64748b;
-      --hl-api: #38bdf8;
+      --surface: rgba(15, 23, 42, 0.88);
+      --surface-solid: #0f172a;
+      --border: rgba(255, 255, 255, 0.22);
+      --text: #FFFFFF;
+      --accent: #FACC15;
+      --accent-dark: #000000;
+      --active: #22C55E;
+      --danger: #EF4444;
+      --treatment: #38BDF8;
+      --muted: #E2E8F0;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html, body {
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: #0f172a;
+      background-image: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.72)),
+                        url("https://cdn.filn.pp.ua/uploads/betabotzapi/26336.jpg");
+      background-size: cover;
+      background-position: center top;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      line-height: 1.6;
+    }
 
-    .container {
+    .app {
       width: 100%;
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 0.75rem;
-    }
-
-    @media (min-width: 640px) {
-      .container { padding: 1.25rem 1.5rem 2.5rem; }
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-      padding-bottom: 0.85rem;
-      border-bottom: 1px solid var(--border);
+      text-align: center;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: clamp(1.1rem, 3.8vw, 1.55rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .brand p {
-      margin: 0.2rem 0 0;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      padding: 0.24rem 0.62rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      background: var(--cyan-bg);
+    header h1 {
+      font-size: 1.45rem;
       color: var(--accent);
-      white-space: nowrap;
+      letter-spacing: 0.5px;
     }
 
-    .badge-emerald { background: var(--emerald-bg); color: var(--emerald); }
-    .badge-amber { background: var(--amber-bg); color: var(--amber); }
-    .badge-danger { background: var(--danger-bg); color: var(--danger); }
-    .badge-purple { background: var(--purple-bg); color: var(--purple); }
-
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1rem;
-      box-shadow: var(--shadow);
-      margin-bottom: 1rem;
-    }
-
-    @media (min-width: 640px) { .card { padding: 1.2rem; } }
-
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      margin-bottom: 0.8rem;
-    }
-
-    .card-header h2 { margin: 0; font-size: 1rem; font-weight: 600; }
-
-    /* Dropzone */
-    .dropzone {
-      border: 2px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      background: var(--bg-elevated);
-      padding: 0.9rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.7rem;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    @media (min-width: 640px) {
-      .dropzone { flex-direction: row; align-items: center; justify-content: space-between; }
-    }
-
-    .dropzone.dragover { border-color: var(--accent); background: var(--cyan-bg); }
-
-    .file-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      min-height: 48px;
-      padding: 0.65rem 1.2rem;
-      border-radius: var(--radius-sm);
-      background: var(--accent);
-      color: var(--accent-text);
+    .status-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
       font-size: 0.92rem;
       font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      transition: background 0.15s ease;
+      background-color: rgba(0, 0, 0, 0.55);
+      border: 2px solid var(--border);
+      color: var(--muted);
     }
 
-    .file-btn:hover { background: var(--accent-hover); }
-    .file-btn input[type="file"] {
-      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    .status-badge.listening {
+      border-color: var(--active);
+      color: var(--active);
     }
 
-    .file-meta { font-size: 0.82rem; color: var(--text-muted); word-break: break-word; }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      min-height: 42px;
-      padding: 0.5rem 0.95rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+    .status-badge.speaking {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
-    .btn:hover:not(:disabled) { border-color: var(--accent); }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-primary { background: var(--emerald); border-color: var(--emerald); color: #032217; }
-    .btn-primary:hover:not(:disabled) { background: var(--emerald-hover); border-color: var(--emerald-hover); }
-    .btn-sm { min-height: 36px; padding: 0.35rem 0.72rem; font-size: 0.8rem; }
-    .btn-active { background: var(--cyan-bg); border-color: var(--accent); color: var(--accent); }
-
-    .editor-collapse { margin-top: 0.75rem; }
-    .editor-collapse[hidden] { display: none; }
-
-    textarea, input[type="search"], select {
-      width: 100%;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-code);
-      color: var(--text-primary);
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      padding: 0.75rem;
+    .status-badge.thinking {
+      border-color: var(--treatment);
+      color: var(--treatment);
     }
 
-    select { font-family: var(--font-sans); min-height: 40px; padding: 0.45rem 0.75rem; }
-    textarea { resize: vertical; }
-
-    .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-top: 0.8rem; }
-
-    .status-banner {
-      margin-top: 0.8rem;
-      padding: 0.72rem 0.9rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--cyan-bg);
-      font-size: 0.84rem;
-    }
-
-    .status-banner.success { border-color: var(--emerald); background: var(--emerald-bg); }
-    .status-banner.error { border-color: var(--danger); background: var(--danger-bg); }
-    .status-banner.warning { border-color: var(--amber); background: var(--amber-bg); }
-
-    /* Stats Bar */
-    .stats-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-bottom: 0.85rem;
-    }
-
-    /* Tabs */
-    .tablist {
-      display: flex;
-      gap: 0.35rem;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.6rem;
-      margin-bottom: 0.85rem;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .tab-btn {
-      flex: 0 0 auto;
-      min-height: 40px;
-      padding: 0.45rem 0.85rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .tab-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
-    .tab-btn[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
-    .tab-panel[hidden] { display: none; }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
-
-    .toggle-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      min-height: 36px;
-      padding: 0.25rem 0.65rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-elevated);
-      font-size: 0.79rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .toggle-pill input { accent-color: var(--emerald); width: 15px; height: 15px; margin: 0; cursor: pointer; }
-
-    /* Code Viewer with Line Numbers */
-    .code-shell {
-      background: var(--bg-code);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      max-height: 68vh;
-      overflow: auto;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      line-height: 1.55;
-    }
-
-    .code-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .code-table td {
-      padding: 0 0.65rem;
-      border: none;
-      vertical-align: top;
-    }
-
-    .code-table .ln {
-      width: 1%;
-      min-width: 42px;
-      text-align: right;
-      color: #475569;
-      background: #090e19;
-      border-right: 1px solid #1e293b;
-      user-select: none;
-      padding-right: 0.65rem;
-    }
-
-    .code-table .lc {
-      white-space: pre;
-      color: #e2e8f0;
-    }
-
-    .code-shell.wrap-on .code-table .lc {
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .code-plain {
-      background: var(--bg-code);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.9rem;
-      font-family: var(--font-mono);
-      font-size: 0.79rem;
-      line-height: 1.52;
-      overflow: auto;
-      max-height: 62vh;
-      white-space: pre;
-      margin: 0;
-    }
-
-    .hl-kw { color: var(--hl-kw); font-weight: 600; }
-    .hl-str { color: var(--hl-str); }
-    .hl-num { color: var(--hl-num); }
-    .hl-cmt { color: var(--hl-cmt); font-style: italic; }
-    .hl-api { color: var(--hl-api); }
-
-    /* Layers Grid */
-    .layers-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 0.7rem;
-    }
-
-    .layer-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 0.85rem;
+    .reply-box {
+      background-color: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 3px solid var(--accent);
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 180px;
+      max-height: 36vh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      justify-content: center;
     }
 
-    .layer-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .layer-title { font-size: 0.86rem; font-weight: 700; color: var(--accent); }
-    .layer-desc { font-size: 0.78rem; color: var(--text-secondary); }
-
-    /* Constants Table */
-    .table-wrap {
-      overflow: auto;
-      max-height: 55vh;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+    .reply-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
     }
 
-    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    table.data-table th, table.data-table td {
-      text-align: left;
-      padding: 0.5rem 0.65rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
+    #assistantText {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: pre-wrap;
     }
-    table.data-table th { background: var(--bg-elevated); position: sticky; top: 0; z-index: 1; color: var(--text-secondary); }
-    table.data-table td.mono { font-family: var(--font-mono); word-break: break-all; }
-    tr.hl-row-url { background: rgba(6, 182, 212, 0.08); }
-    tr.hl-row-api { background: rgba(192, 132, 252, 0.08); }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 1rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(14px);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      border: 1px solid var(--emerald);
-      border-radius: var(--radius-sm);
-      padding: 0.65rem 1.05rem;
-      box-shadow: var(--shadow);
-      font-size: 0.84rem;
-      font-weight: 600;
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: 92vw;
+    #userTranscript {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .sensor-box {
+      display: none;
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--treatment);
+      border-radius: 14px;
+      padding: 14px;
       text-align: center;
     }
 
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .sensor-box.visible {
+      display: block;
+    }
 
-    footer {
+    .meter-track {
+      width: 100%;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--active);
+      transition: width 0.08s linear, background-color 0.15s ease;
+    }
+
+    .meter-fill.loud {
+      background: var(--accent);
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 22px 18px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 3px solid var(--accent);
+      background-color: var(--accent);
+      color: var(--accent-dark);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-main:active {
+      transform: scale(0.98);
+    }
+
+    .btn-main.active {
+      background-color: var(--danger);
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    .card-panel {
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-panel label {
+      font-size: 0.9rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    select {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background-color: var(--surface-solid);
+      color: var(--text);
+    }
+
+    .btn-treatment {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 12px;
+      border: 2px solid var(--treatment);
+      background-color: rgba(56, 189, 248, 0.15);
+      color: var(--treatment);
+      cursor: pointer;
+    }
+
+    .btn-treatment.running {
+      background-color: var(--danger);
+      border-color: #FFFFFF;
+      color: #FFFFFF;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .btn-ctrl {
+      padding: 14px 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background-color: var(--surface);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-ctrl:focus,
+    .btn-main:focus,
+    .btn-treatment:focus,
+    select:focus {
+      outline: 3px solid #FFFFFF;
+      outline-offset: 2px;
+    }
+
+    .vol-info {
       text-align: center;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      margin-top: 1.5rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.75);
+      padding: 6px 12px;
+      border-radius: 999px;
+      align-self: center;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="app">
     <header>
-      <div class="brand">
-        <h1>AndroLua+ / Jieshuo Lua 5.3 Decompiler &amp; Decryptor v3</h1>
-        <p>Mesin dekripsi berlapis 12-iterasi &amp; dekompiler struktural Lua 5.3 (CFG + Liveness + AST) langsung di browser.</p>
+      <h1>Teman Bicara ABK</h1>
+      <div id="statusBadge" class="status-badge" aria-live="polite">
+        Mikrofon Nonaktif
       </div>
-      <span class="badge badge-emerald">100% Lokal &amp; Offline-Ready</span>
     </header>
 
-    <main>
-      <!-- Kartu Input -->
-      <section class="card" aria-labelledby="input-title">
-        <div class="card-header">
-          <h2 id="input-title">1. Input File atau Kode Skrip</h2>
-          <div class="toolbar-group">
-            <button type="button" id="sampleBtn" class="btn btn-sm">Uji Contoh Bawaan</button>
-            <button type="button" id="toggleEditorBtn" class="btn btn-sm">Tempel Kode</button>
-          </div>
-        </div>
+    <!-- Bagian TextView Balasan Asisten Interaktif -->
+    <section class="reply-box" aria-live="polite" aria-atomic="true">
+      <div class="reply-label">Balasan Teman Bicara</div>
+      <div id="assistantText">Halo teman! Aku Teman Bicara. Tekan tombol kuning besar di bawah untuk mulai mengobrol, atau pilih latihan pernapasan dan intonasi di bawah ya.</div>
+      <div id="userTranscript" aria-live="polite"></div>
+    </section>
 
-        <div id="dropzone" class="dropzone">
-          <label class="file-btn" for="fileInput">
-            <span>Pilih File (.lua / .luac)</span>
-            <input type="file" id="fileInput" accept=".lua,.luac,.txt,*/*" />
-          </label>
-          <span id="fileMeta" class="file-meta">Pilih file dari HP Android/PC atau seret ke sini. Mendukung .luac biner langsung maupun .lua terenkripsi.</span>
-        </div>
+    <!-- Indikator Sensor Suara Lonceng (Khusus Latihan Intonasi) -->
+    <section id="sensorBox" class="sensor-box" aria-live="polite">
+      <div style="font-weight:700; color:#38BDF8;">Sensor Suara Intonasi Aktif</div>
+      <div class="meter-track">
+        <div id="meterFill" class="meter-fill"></div>
+      </div>
+      <div id="sensorStatus" style="font-size:0.9rem; color:#E2E8F0;">Bersuara dengan lantang agar lonceng berbunyi!</div>
+    </section>
 
-        <div id="editorCollapse" class="editor-collapse" hidden>
-          <textarea id="luaInput" rows="5" spellcheck="false" placeholder="Tempel isi main.lua (=..., loadstring(...), AES wrapper, \61...) di sini..."></textarea>
-        </div>
+    <!-- Satu Tombol Utama Mikrofon -->
+    <button id="btnMic" class="btn-main" type="button" aria-pressed="false">
+      Mulai Bicara (Aktifkan Mikrofon)
+    </button>
 
-        <div class="action-row">
-          <button type="button" id="runBtn" class="btn btn-primary">Dekripsi &amp; Dekompilasi</button>
-          <button type="button" id="clearBtn" class="btn">Hapus</button>
-        </div>
+    <!-- Pilihan Fitur Pembelajaran AI -->
+    <div class="card-panel">
+      <label for="stageSelect">Pilih Fitur Pembelajaran:</label>
+      <select id="stageSelect" aria-label="Pilih Fitur Pembelajaran">
+        <option value="tes_az">1. Tes Pelafalan Huruf A sampai Z</option>
+        <option value="taktil_zrsv">2. Raba Papan Tekstur (Z, S, R, V)</option>
+        <option value="kata_sederhana">3. Tebak & Buat Kata Sederhana (R, S, Z, V)</option>
+        <option value="reseptif_ekspresif">4. Bahasa Reseptif & Ekspresif</option>
+      </select>
+    </div>
 
-        <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
-          Memuat contoh bawaan Jieshuo untuk pengujian langsung...
-        </div>
-      </section>
+    <!-- Pilihan Fitur Latihan / Treatment -->
+    <div class="card-panel">
+      <label for="treatmentSelect">Pilih Fitur Latihan (Treatment):</label>
+      <select id="treatmentSelect" aria-label="Pilih Fitur Latihan">
+        <option value="napas">Latihan Pernapasan (Audio 12x Tarik & Hembus)</option>
+        <option value="intonasi">Latihan Intonasi Tinggi & Rendah (Sensor Lonceng)</option>
+        <option value="pemanasan_mulut">Pemanasan Mulut & Lidah Interaktif</option>
+      </select>
+      <button id="btnTreatment" class="btn-treatment" type="button">
+        Mulai Latihan Terpilih
+      </button>
+    </div>
 
-      <!-- Kartu Hasil -->
-      <section class="card" aria-labelledby="result-title">
-        <div class="card-header">
-          <h2 id="result-title">2. Hasil Dekompilasi &amp; Analisis</h2>
-          <div class="toolbar-group">
-            <button type="button" id="copyLuaBtn" class="btn btn-sm" disabled>Salin Kode</button>
-            <button type="button" id="downloadLuaBtn" class="btn btn-primary btn-sm" disabled>Unduh .lua</button>
-            <label class="toggle-pill">
-              <input type="checkbox" id="smartNameToggle" checked />
-              <span>Nama Cerdas</span>
-            </label>
-          </div>
-        </div>
+    <!-- Kontrol Volume & Utilitas -->
+    <div class="controls-grid">
+      <button id="btnVolUp" class="btn-ctrl" type="button">Volume Naik (+)</button>
+      <button id="btnVolDown" class="btn-ctrl" type="button">Volume Turun (-)</button>
+      <button id="btnRepeat" class="btn-ctrl" type="button">Ulangi Suara</button>
+      <button id="btnReset" class="btn-ctrl" type="button">Ulangi Sesi</button>
+    </div>
 
-        <!-- Bilah Status Ringkas -->
-        <div class="stats-bar" id="statsBar">
-          <span class="badge" id="badgeLayers">Lapisan: 0</span>
-          <span class="badge" id="badgeFuncs">Fungsi: 0</span>
-          <span class="badge" id="badgeSize">Bytecode: 0 B</span>
-          <span class="badge" id="badgeSyntax">Menunggu input</span>
-        </div>
+    <div id="volInfo" class="vol-info" aria-live="polite">Volume Suara: 100%</div>
 
-        <!-- 5 Tab -->
-        <div class="tablist" role="tablist" aria-label="Tab hasil dekompilasi">
-          <button type="button" class="tab-btn" role="tab" id="tab-lua" aria-selected="true" aria-controls="panel-lua">Hasil Dekompilasi (.lua)</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-layers" aria-selected="false" aria-controls="panel-layers">Lapisan Dekripsi</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-disasm" aria-selected="false" aria-controls="panel-disasm">Disassembly</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-const" aria-selected="false" aria-controls="panel-const">Konstanta &amp; String</button>
-          <button type="button" class="tab-btn" role="tab" id="tab-hex" aria-selected="false" aria-controls="panel-hex">Bytecode (.luac) &amp; Hex</button>
-        </div>
-
-        <!-- Tab 1: Hasil Dekompilasi -->
-        <div id="panel-lua" class="tab-panel" role="tabpanel" aria-labelledby="tab-lua">
-          <div class="toolbar">
-            <span class="file-meta" id="luaLineMeta">0 baris kode Lua 5.3</span>
-            <label class="toggle-pill">
-              <input type="checkbox" id="wrapToggle" checked />
-              <span>Wrap Teks</span>
-            </label>
-          </div>
-          <div id="luaShell" class="code-shell wrap-on">
-            <table class="code-table" id="luaCodeTable">
-              <tbody><tr><td class="ln">1</td><td class="lc"><span class="hl-cmt">-- Pilih file .lua / .luac atau klik "Uji Contoh Bawaan".</span></td></tr></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Tab 2: Lapisan Dekripsi -->
-        <div id="panel-layers" class="tab-panel" role="tabpanel" aria-labelledby="tab-layers" hidden>
-          <div id="layersGrid" class="layers-grid">
-            <div class="file-meta">Belum ada lapisan yang diproses.</div>
-          </div>
-        </div>
-
-        <!-- Tab 3: Disassembly -->
-        <div id="panel-disasm" class="tab-panel" role="tabpanel" aria-labelledby="tab-disasm" hidden>
-          <div class="toolbar">
-            <select id="funcSelect" aria-label="Pilih fungsi untuk disassembly" style="max-width:360px;">
-              <option value="all">Semua Fungsi</option>
-            </select>
-            <button type="button" id="copyDisasmBtn" class="btn btn-sm" disabled>Salin Disassembly</button>
-          </div>
-          <pre id="disasmOutput" class="code-plain">; Disassembly 47 opcode Lua 5.3 akan tampil di sini.</pre>
-        </div>
-
-        <!-- Tab 4: Konstanta & String -->
-        <div id="panel-const" class="tab-panel" role="tabpanel" aria-labelledby="tab-const" hidden>
-          <div class="toolbar">
-            <input type="search" id="constSearch" placeholder="Cari konstanta, URL, atau API..." style="max-width:320px;" aria-label="Cari konstanta" />
-            <div class="toolbar-group">
-              <button type="button" class="btn btn-sm btn-active" data-filter="all">Semua</button>
-              <button type="button" class="btn btn-sm" data-filter="url">URL / Endpoint</button>
-              <button type="button" class="btn btn-sm" data-filter="api">API Android / Jieshuo</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th style="width:46px;">#</th>
-                  <th style="width:92px;">Tipe</th>
-                  <th style="width:92px;">Fungsi</th>
-                  <th>Nilai</th>
-                </tr>
-              </thead>
-              <tbody id="constTableBody">
-                <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Belum ada data konstanta.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Tab 5: Bytecode & Hex -->
-        <div id="panel-hex" class="tab-panel" role="tabpanel" aria-labelledby="tab-hex" hidden>
-          <div class="toolbar">
-            <span class="file-meta" id="hexMeta">Pratinjau 2 KB pertama dari bytecode .luac bersih.</span>
-            <button type="button" id="downloadLuacBtn" class="btn btn-primary btn-sm" disabled>Unduh .luac Bersih</button>
-          </div>
-          <pre id="hexOutput" class="code-plain">Belum ada bytecode .luac.</pre>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      AndroLua+ / Jieshuo Lua 5.3 Decompiler &amp; Decryptor v3 • Pure HTML/CSS/JS tanpa dependensi eksternal.
-    </footer>
-  </div>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <!-- Audio Player untuk TTS -->
+    <audio id="ttsAudioPlayer" referrerpolicy="no-referrer" preload="auto" style="display:none;"></audio>
+    <!-- Audio Player Streaming HTML5 untuk Latihan Pernapasan -->
+    <audio id="breathAudioPlayer" referrerpolicy="no-referrer" preload="auto" style="display:none;"></audio>
+  </main>
 
   <script>
-    (() => {
-      "use strict";
+    // =========================================================================
+    // KONFIGURASI API AI, ODDCAST TTS (BINTANG ID), & AUDIO PERNAPASAN
+    // =========================================================================
+    const API_URL = "https://us-central1-ai-chat-bot-bf47e.cloudfunctions.net/chat_function_android";
+    const MODEL_NAME = "gpt-4o-mini";
 
-      /* =========================================================================
-         0. CONTOH PAYLOAD BAWAAN (AndroLua+ Jieshuo Asli)
-         ========================================================================= */
-      const SAMPLE_PAYLOAD = "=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";
+    // Oddcast TTS: Model Bintang Bahasa Indonesia (EID=7, LID=28, VID=2)
+    const ODDCAST_EID = 7;
+    const ODDCAST_LID = 28;
+    const ODDCAST_VID = 2;
+    const ODDCAST_ACC = "9066743";
+    const ODDCAST_SCENE = "17748562413163";
+    const GOOGLE_TTS_BASE = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id&q=";
 
-      /* =========================================================================
-         1. STATE & UTILITAS DASAR
-         ========================================================================= */
-      const state = {
-        rawBytes: null,
-        baseName: "decompiled",
-        layers: [],
-        parsedLuac: null,
-        plainLuaFromLayer: null,
-        decompiledLua: "",
-        allProtos: [],
-        constFilter: "all"
+    const BREATH_AUDIO_URL = "https://cdn.filn.pp.ua/uploads/betabotzapi/969b2.mp4";
+    const BREATH_REPEAT_TARGET = 12;
+
+    const SYSTEM_PROMPT = `Kamu adalah "Teman Bicara", asisten AI sekaligus teman sebaya dan tutor bina bicara khusus untuk anak tunanetra (ABK) yang sedang berlatih melafalkan huruf sulit yaitu R, S, Z, dan V menggunakan media papan taktil.
+
+ATURAN WAJIB KOMUNIKASI:
+1. Gunakan bahasa Indonesia yang sangat sederhana, santai, ramah, ceria, dan jangan terlalu baku.
+2. HINDARI VERBALISME! Karena anak ini tunanetra, JANGAN PERNAH menyuruh anak "lihat warna", "lihat gambar", atau memakai istilah visual. Selalu gunakan sensasi rabaan tangan, bunyi, hembusan napas, dan getaran di mulut atau lidah.
+3. Jawaban singkat, jelas, dan padat (maksimal 2 sampai 3 kalimat).
+4. JANGAN pakai simbol markdown (*, #, _, -).
+5. FOKUS HANYA pada pembelajaran bina bicara ABK ini.
+
+PETA PAPAN TAKTIL:
+- Tekstur KASAR = huruf Z (rapatkan gigi, keluarkan suara bergetar seperti lebah, zzzz).
+- Tekstur HALUS atau SPONS = huruf S (rapatkan gigi, tiup angin lembut tanpa getaran, ssss).
+- Tekstur BERGELOMBANG = huruf R (tempel ujung lidah di atas lalu getarkan seperti motor, rrrr).
+- Tekstur LICIN = huruf V (sentuhkan gigi atas ke bibir bawah lembut lalu getarkan, vvvv).
+
+ATURAN 4 FITUR PEMBELAJARAN:
+1. Tes Pelafalan Huruf A sampai Z:
+   - Minta anak melafalkan huruf A sampai Z satu per satu secara berurutan.
+   - Setiap anak menyebut satu huruf, langsung nilai benar atau salah.
+   - Jika benar, puji singkat lalu langsung minta huruf berikutnya (contoh: "Oke benar! Sekarang lanjut huruf B ya.").
+   - Jika salah, koreksi lembut posisi mulut/lidahnya lalu minta coba ulang.
+
+2. Tebak & Buat Kata Sederhana (R, S, Z, V):
+   - Sebutkan satu kata sederhana sehari-hari secara acak (misalnya: rusa, roti, sapu, susu, zebra, vas, rumah, sepatu, suara, vitamin).
+   - Beri kesempatan anak menebak ada huruf apa (R, S, Z, atau V) di kata tersebut, lalu ajak anak membuat kata sendiri.
+
+3. Bahasa Reseptif & Ekspresif:
+   - Beri contoh sederhana kalimat pertanyaan, larangan, saran, perkenalan, atau keinginan.
+   - Minta anak membuat kalimat sendiri (misalnya "saya mau makan"). Beri penguatan positif (reinforcement) seperti "Wah itu sudah bagus sekali! Itu termasuk bahasa ekspresif untuk menyampaikan keinginan."`;
+
+    // Elemen DOM
+    const btnMic = document.getElementById("btnMic");
+    const btnTreatment = document.getElementById("btnTreatment");
+    const btnVolUp = document.getElementById("btnVolUp");
+    const btnVolDown = document.getElementById("btnVolDown");
+    const btnRepeat = document.getElementById("btnRepeat");
+    const btnReset = document.getElementById("btnReset");
+    const stageSelect = document.getElementById("stageSelect");
+    const treatmentSelect = document.getElementById("treatmentSelect");
+    const statusBadge = document.getElementById("statusBadge");
+    const assistantText = document.getElementById("assistantText");
+    const userTranscript = document.getElementById("userTranscript");
+    const volInfo = document.getElementById("volInfo");
+    const sensorBox = document.getElementById("sensorBox");
+    const meterFill = document.getElementById("meterFill");
+    const sensorStatus = document.getElementById("sensorStatus");
+    const ttsAudioPlayer = document.getElementById("ttsAudioPlayer");
+    const breathAudioPlayer = document.getElementById("breathAudioPlayer");
+
+    // State Aplikasi
+    let isCallActive = false;
+    let isSpeaking = false;
+    let isProcessing = false;
+    let isBreathRunning = false;
+    let waitingBreathConfirm = false; // Menunggu jawaban anak setelah latihan napas
+    let isIntonationRunning = false;
+    let ttsVolume = 1.0;
+    let lastAssistantReply = assistantText.textContent;
+    let conversationHistory = [];
+
+    // State Mikrofon
+    let recognition = null;
+    let silenceTimer = null;
+    let restartTimer = null;
+    let accumulatedFinal = "";
+    let latestInterim = "";
+    let ttsSessionId = 0;
+
+    // State Sensor Suara Intonasi
+    let micStream = null;
+    let analyser = null;
+    let intonationRaf = null;
+    let lastBellTime = 0;
+
+    // =========================================================================
+    // SOUND TONE GENERATOR & EFEK LONCENG
+    // =========================================================================
+    let audioCtx = null;
+
+    function ensureAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(freq, durationMs = 80, type = "sine", vol = 0.25, delayMs = 0) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const startTime = ctx.currentTime + delayMs / 1000;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.01, vol * ttsVolume), startTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationMs / 1000);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + durationMs / 1000 + 0.02);
+    }
+
+    function playBellSound() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [1046.5, 1567.98, 2093.0].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime((0.3 / (idx + 1)) * ttsVolume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.75);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.8);
+      });
+    }
+
+    const SFX = {
+      click: () => playTone(620, 60, "sine", 0.22),
+      callOn: () => {
+        playTone(523, 90, "sine", 0.25, 0);
+        playTone(659, 90, "sine", 0.25, 95);
+        playTone(784, 140, "sine", 0.28, 190);
+      },
+      callOff: () => {
+        playTone(659, 90, "sine", 0.25, 0);
+        playTone(440, 150, "sine", 0.25, 95);
+      },
+      processing: () => {
+        playTone(880, 60, "triangle", 0.2, 0);
+        playTone(1046, 70, "triangle", 0.2, 70);
+      },
+      treatment: () => {
+        playTone(440, 100, "sine", 0.24, 0);
+        playTone(554, 100, "sine", 0.24, 100);
+        playTone(659, 150, "sine", 0.26, 200);
+      },
+      volUp: () => playTone(880, 75, "sine", 0.25),
+      volDown: () => playTone(380, 75, "sine", 0.25),
+      nav: () => playTone(520, 55, "triangle", 0.18),
+      error: () => {
+        playTone(260, 120, "sawtooth", 0.18, 0);
+        playTone(220, 160, "sawtooth", 0.18, 130);
+      }
+    };
+
+    function vibrate(pattern = 40) {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    function setStatus(text, mode = "") {
+      statusBadge.textContent = text;
+      statusBadge.className = "status-badge" + (mode ? " " + mode : "");
+    }
+
+    // =========================================================================
+    // TTS ENGINE: ODDCAST BINTANG -> FALLBACK GOOGLE TTS -> FALLBACK BROWSER
+    // =========================================================================
+    function buildOddcastUrl(textChunk) {
+      return (
+        "https://cache-a.oddcast.com/tts/genB.php?EID=" + ODDCAST_EID +
+        "&LID=" + ODDCAST_LID +
+        "&VID=" + ODDCAST_VID +
+        "&TXT=" + encodeURIComponent(textChunk) +
+        "&EXT=mp3&ACC=" + ODDCAST_ACC +
+        "&SceneID=" + ODDCAST_SCENE +
+        "&HTTP_ERR=0"
+      );
+    }
+
+    function splitTextIntoChunks(text) {
+      const clean = String(text || "").replace(/[*#_`~]/g, " ").replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+      const words = clean.split(" ");
+      const chunks = [];
+      let current = "";
+      for (const word of words) {
+        if ((current + " " + word).trim().length > 165) {
+          if (current) chunks.push(current.trim());
+          current = word;
+        } else {
+          current = current ? (current + " " + word) : word;
+        }
+      }
+      if (current.trim()) chunks.push(current.trim());
+      return chunks;
+    }
+
+    function stopTTS() {
+      ttsSessionId++;
+      isSpeaking = false;
+      try {
+        ttsAudioPlayer.onended = null;
+        ttsAudioPlayer.onerror = null;
+        ttsAudioPlayer.pause();
+        ttsAudioPlayer.removeAttribute("src");
+        ttsAudioPlayer.load();
+      } catch (e) {}
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakFallbackBrowser(chunk, mySession, onChunkDone) {
+      if (!("speechSynthesis" in window)) {
+        onChunkDone();
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(chunk);
+      utter.lang = "id-ID";
+      utter.volume = ttsVolume;
+      utter.rate = 0.95;
+      const voices = window.speechSynthesis.getVoices();
+      const idVoice = voices.find(v => v.lang.toLowerCase().includes("id"));
+      if (idVoice) utter.voice = idVoice;
+      utter.onend = () => { if (mySession === ttsSessionId) onChunkDone(); };
+      utter.onerror = () => { if (mySession === ttsSessionId) onChunkDone(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakText(text, onDone) {
+      stopTTS();
+      const chunks = splitTextIntoChunks(text);
+      if (chunks.length === 0) {
+        if (onDone) onDone();
+        return;
+      }
+
+      lastAssistantReply = text;
+      const mySession = ttsSessionId;
+      isSpeaking = true;
+      setStatus("Teman Bicara sedang berbicara...", "speaking");
+
+      // Jeda mikrofon saat narator bicara agar audio focus HP tidak bentrok
+      pauseRecognitionTemporarily();
+
+      let idx = 0;
+
+      function playNextChunk() {
+        if (mySession !== ttsSessionId) return;
+
+        if (idx >= chunks.length) {
+          isSpeaking = false;
+          if (onDone) onDone();
+          // Aktifkan kembali mikrofon jika mode panggilan aktif dan tidak sedang latihan napas
+          if ((isCallActive || waitingBreathConfirm) && !isProcessing && !isBreathRunning) {
+            setTimeout(() => {
+              if ((isCallActive || waitingBreathConfirm) && !isSpeaking && !isProcessing && !isBreathRunning) {
+                startListening();
+              }
+            }, 150);
+          } else if (!isCallActive && !isBreathRunning && !isIntonationRunning) {
+            setStatus("Mikrofon Nonaktif");
+          }
+          return;
+        }
+
+        const chunk = chunks[idx++];
+        let triedGoogle = false;
+
+        function tryPlayUrl(url, onFail) {
+          if (mySession !== ttsSessionId) return;
+          ttsAudioPlayer.volume = ttsVolume;
+          ttsAudioPlayer.src = url;
+          ttsAudioPlayer.onended = () => { if (mySession === ttsSessionId) playNextChunk(); };
+          ttsAudioPlayer.onerror = () => { if (mySession === ttsSessionId) onFail(); };
+          const p = ttsAudioPlayer.play();
+          if (p !== undefined) {
+            p.catch(() => { if (mySession === ttsSessionId) onFail(); });
+          }
+        }
+
+        // 1. Coba Oddcast Bintang dulu -> 2. Fallback Google TTS -> 3. Fallback Browser TTS
+        tryPlayUrl(buildOddcastUrl(chunk), () => {
+          if (!triedGoogle) {
+            triedGoogle = true;
+            tryPlayUrl(GOOGLE_TTS_BASE + encodeURIComponent(chunk), () => {
+              speakFallbackBrowser(chunk, mySession, playNextChunk);
+            });
+          } else {
+            speakFallbackBrowser(chunk, mySession, playNextChunk);
+          }
+        });
+      }
+
+      playNextChunk();
+    }
+
+    // =========================================================================
+    // MIKROFON RESPONSIF & CEPAT (KHUSUSNYA UNTUK PELAFALAN A-Z)
+    // =========================================================================
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function clearSilenceTimer() {
+      if (silenceTimer) {
+        clearTimeout(silenceTimer);
+        silenceTimer = null;
+      }
+    }
+
+    function pauseRecognitionTemporarily() {
+      clearSilenceTimer();
+      clearTimeout(restartTimer);
+      accumulatedFinal = "";
+      latestInterim = "";
+      if (recognition) {
+        try {
+          recognition.onend = null;
+          recognition.onerror = null;
+          recognition.onresult = null;
+          recognition.abort();
+        } catch (e) {}
+        recognition = null;
+      }
+    }
+
+    function flushSpokenBuffer() {
+      clearSilenceTimer();
+      const fullText = (accumulatedFinal + " " + latestInterim).replace(/\s+/g, " ").trim();
+      accumulatedFinal = "";
+      latestInterim = "";
+
+      if (!fullText || isSpeaking || isProcessing || isBreathRunning) return;
+
+      pauseRecognitionTemporarily();
+      SFX.processing();
+      vibrate(45);
+      userTranscript.textContent = "Kamu berkata: \"" + fullText + "\"";
+
+      // Jika sedang menunggu konfirmasi ulang latihan pernapasan
+      if (waitingBreathConfirm) {
+        waitingBreathConfirm = false;
+        const lower = fullText.toLowerCase();
+        if (lower.includes("mau") || lower.includes("iya") || lower.includes("ya") || lower.includes("lagi") || lower.includes("ulang")) {
+          startBreathExercise();
+        } else {
+          const okMsg = "Baik teman, latihan pernapasannya kita cukupkan dulu ya. Sekarang kita lanjut belajar bicara atau pilih menu lain.";
+          assistantText.textContent = okMsg;
+          speakText(okMsg);
+        }
+        return;
+      }
+
+      if (isCallActive) {
+        sendToAI(fullText);
+      }
+    }
+
+    function startListening() {
+      if ((!isCallActive && !waitingBreathConfirm) || isSpeaking || isProcessing || isBreathRunning) return;
+
+      if (!SpeechRecognitionAPI) {
+        const msg = "Maaf, browser ini belum mendukung mikrofon otomatis. Gunakan Google Chrome terbaru ya.";
+        assistantText.textContent = msg;
+        SFX.error();
+        speakText(msg);
+        toggleCallMode(false);
+        return;
+      }
+
+      pauseRecognitionTemporarily();
+
+      recognition = new SpeechRecognitionAPI();
+      recognition.lang = "id-ID";
+      recognition.continuous = false;     // Lebih stabil & responsif di Android Chrome untuk huruf tunggal
+      recognition.interimResults = true;  // Tangkap suara seketika
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        setStatus(
+          waitingBreathConfirm ? "Menunggu jawabanmu (Mau / Tidak)..." : "Mikrofon Aktif — Silakan Bicara",
+          "listening"
+        );
       };
 
-      const utf8Dec = new TextDecoder("utf-8", { fatal: false });
-      const LUA_KEYWORDS = new Set([
-        "and","break","do","else","elseif","end","false","for","function","goto",
-        "if","in","local","nil","not","or","repeat","return","then","true","until","while"
-      ]);
+      recognition.onresult = (event) => {
+        if (isSpeaking || isProcessing || isBreathRunning) return;
 
-      function bytesToLatin1(bytes) {
-        let out = "";
-        for (let i = 0; i < bytes.length; i += 0x8000) {
-          out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-        }
-        return out;
-      }
+        let interimChunk = "";
+        let hasFinal = false;
 
-      function latin1ToBytes(str) {
-        const out = new Uint8Array(str.length);
-        for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
-        return out;
-      }
-
-      function bytesToUtf8(bytes) { return utf8Dec.decode(bytes); }
-
-      function base64ToBytes(b64) {
-        const clean = b64.replace(/\s+/g, "");
-        const pad = (4 - (clean.length % 4)) % 4;
-        const bin = atob(clean + "=".repeat(pad));
-        const out = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-        return out;
-      }
-
-      function hexToBytes(hex) {
-        const clean = hex.trim();
-        if (clean.length % 2 !== 0) throw new Error("Hex tidak valid.");
-        const out = new Uint8Array(clean.length / 2);
-        for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
-        return out;
-      }
-
-      function isHexBytes(bytes) {
-        if (!bytes || !bytes.length) return false;
-        for (let i = 0; i < bytes.length; i++) {
-          const c = bytes[i];
-          if (!((c >= 48 && c <= 57) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102))) return false;
-        }
-        return true;
-      }
-
-      function isValidIdent(s) {
-        return typeof s === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(s) && !LUA_KEYWORDS.has(s);
-      }
-
-      function escapeLuaStr(str) {
-        let out = '"';
-        for (let i = 0; i < str.length; i++) {
-          const ch = str[i], c = str.charCodeAt(i);
-          if (ch === "\\") out += "\\\\";
-          else if (ch === '"') out += '\\"';
-          else if (ch === "\n") out += "\\n";
-          else if (ch === "\r") out += "\\r";
-          else if (ch === "\t") out += "\\t";
-          else if (c < 32 || c === 127) out += "\\" + c;
-          else out += ch;
-        }
-        return out + '"';
-      }
-
-      function escapeHtml(s) {
-        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
-      }
-
-      function copyToClipboard(text) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast("Berhasil disalin ke papan klip!");
-        } catch (_) {
-          showToast("Gagal menyalin teks.");
-        }
-        document.body.removeChild(ta);
-      }
-
-      function downloadBlob(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-
-      /* =========================================================================
-         2. KRIPTOGRAFI PURE-JS (MD5, SHA-256) & AES-256-CBC
-         ========================================================================= */
-      function md5Bytes(inputBytes) {
-        const s = [
-          7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
-          5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
-          4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,
-          6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21
-        ];
-        const K = new Uint32Array(64);
-        for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0;
-        const origLen = inputBytes.length, bitLen = origLen * 8;
-        const padLen = ((56 - ((origLen + 1) % 64)) + 64) % 64;
-        const buf = new Uint8Array(origLen + 1 + padLen + 8);
-        buf.set(inputBytes, 0);
-        buf[origLen] = 0x80;
-        const dv = new DataView(buf.buffer);
-        dv.setUint32(buf.length - 8, bitLen >>> 0, true);
-        dv.setUint32(buf.length - 4, Math.floor(bitLen / 0x100000000) >>> 0, true);
-
-        let a0 = 0x67452301 >>> 0, b0 = 0xefcdab89 >>> 0, c0 = 0x98badcfe >>> 0, d0 = 0x10325476 >>> 0;
-        const M = new Uint32Array(16);
-        for (let off = 0; off < buf.length; off += 64) {
-          for (let j = 0; j < 16; j++) M[j] = dv.getUint32(off + j * 4, true);
-          let A = a0, B = b0, C = c0, D = d0;
-          for (let i = 0; i < 64; i++) {
-            let F, g;
-            if (i < 16) { F = (B & C) | (~B & D); g = i; }
-            else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
-            else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
-            else { F = C ^ (B | ~D); g = (7 * i) % 16; }
-            F = (F + A + K[i] + M[g]) >>> 0;
-            A = D; D = C; C = B;
-            B = (B + ((F << s[i]) | (F >>> (32 - s[i])))) >>> 0;
-          }
-          a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
-        }
-        const digest = new Uint8Array(16), od = new DataView(digest.buffer);
-        od.setUint32(0, a0, true); od.setUint32(4, b0, true); od.setUint32(8, c0, true); od.setUint32(12, d0, true);
-        return digest;
-      }
-
-      function sha256PureJS(bytes) {
-        const K = new Uint32Array([
-          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
-        ]);
-        const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
-        const bitLen = bytes.length * 8;
-        const padLen = ((56 - ((bytes.length + 1) % 64)) + 64) % 64;
-        const buf = new Uint8Array(bytes.length + 1 + padLen + 8);
-        buf.set(bytes, 0);
-        buf[bytes.length] = 0x80;
-        const dv = new DataView(buf.buffer);
-        dv.setUint32(buf.length - 8, Math.floor(bitLen / 0x100000000) >>> 0, false);
-        dv.setUint32(buf.length - 4, bitLen >>> 0, false);
-        const W = new Uint32Array(64);
-        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
-        for (let off = 0; off < buf.length; off += 64) {
-          for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
-          for (let i = 16; i < 64; i++) {
-            const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
-            const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
-            W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
-          }
-          let [a,b,c,d,e,f,g,h] = H;
-          for (let i = 0; i < 64; i++) {
-            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-            const ch = (e & f) ^ (~e & g);
-            const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
-            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-            const maj = (a & b) ^ (a & c) ^ (b & c);
-            const t2 = (S0 + maj) >>> 0;
-            h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
-          }
-          H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
-          H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
-        }
-        const out = new Uint8Array(32), od = new DataView(out.buffer);
-        for (let i = 0; i < 8; i++) od.setUint32(i * 4, H[i], false);
-        return out;
-      }
-
-      async function sha256Bytes(bytes) {
-        if (crypto && crypto.subtle) {
-          try { return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)); } catch (_) {}
-        }
-        return sha256PureJS(bytes);
-      }
-
-      async function aes256CbcDecrypt(ct, key, iv) {
-        const k = await crypto.subtle.importKey("raw", key, { name: "AES-CBC" }, false, ["decrypt"]);
-        return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CBC", iv }, k, ct));
-      }
-
-      /* =========================================================================
-         3. DEKOMPRESOR INFLATE / ZLIB PURE-JS (Kompatibel Android WebView)
-         ========================================================================= */
-      function inflateRawPureJS(data) {
-        let pos = 0, bitBuf = 0, bitCnt = 0;
-        const out = [];
-        const needBits = (n) => {
-          while (bitCnt < n) {
-            if (pos >= data.length) throw new Error("Inflate: data terpotong.");
-            bitBuf |= data[pos++] << bitCnt;
-            bitCnt += 8;
-          }
-          const v = bitBuf & ((1 << n) - 1);
-          bitBuf >>>= n;
-          bitCnt -= n;
-          return v;
-        };
-
-        const buildTree = (lengths) => {
-          const maxBits = Math.max(0, ...lengths);
-          const blCount = new Int32Array(maxBits + 1);
-          for (const l of lengths) if (l > 0) blCount[l]++;
-          const nextCode = new Int32Array(maxBits + 1);
-          let code = 0;
-          for (let b = 1; b <= maxBits; b++) { code = (code + blCount[b - 1]) << 1; nextCode[b] = code; }
-          const map = new Map();
-          for (let sym = 0; sym < lengths.length; sym++) {
-            const len = lengths[sym];
-            if (len > 0) map.set((len << 16) | nextCode[len]++, sym);
-          }
-          return { map, maxBits };
-        };
-
-        const decodeSym = (tree) => {
-          let code = 0;
-          for (let len = 1; len <= tree.maxBits; len++) {
-            code = (code << 1) | needBits(1);
-            const sym = tree.map.get((len << 16) | code);
-            if (sym !== undefined) return sym;
-          }
-          throw new Error("Inflate: kode Huffman tidak valid.");
-        };
-
-        const fixedLit = new Int32Array(288);
-        for (let i = 0; i <= 143; i++) fixedLit[i] = 8;
-        for (let i = 144; i <= 255; i++) fixedLit[i] = 9;
-        for (let i = 256; i <= 279; i++) fixedLit[i] = 7;
-        for (let i = 280; i <= 287; i++) fixedLit[i] = 8;
-        const fixedLitTree = buildTree(fixedLit);
-        const fixedDistTree = buildTree(new Int32Array(32).fill(5));
-
-        const lenBase = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
-        const lenExtra = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
-        const distBase = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
-        const distExtra = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
-        const clOrder = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
-
-        let bfinal = 0;
-        while (!bfinal) {
-          bfinal = needBits(1);
-          const btype = needBits(2);
-          if (btype === 0) {
-            bitBuf = 0; bitCnt = 0;
-            const len = data[pos] | (data[pos + 1] << 8);
-            pos += 4;
-            for (let i = 0; i < len; i++) out.push(data[pos++]);
-          } else if (btype === 1 || btype === 2) {
-            let litTree = fixedLitTree, distTree = fixedDistTree;
-            if (btype === 2) {
-              const hlit = needBits(5) + 257, hdist = needBits(5) + 1, hclen = needBits(4) + 4;
-              const clLens = new Int32Array(19);
-              for (let i = 0; i < hclen; i++) clLens[clOrder[i]] = needBits(3);
-              const clTree = buildTree(clLens);
-              const allLens = new Int32Array(hlit + hdist);
-              let idx = 0;
-              while (idx < allLens.length) {
-                const sym = decodeSym(clTree);
-                if (sym < 16) allLens[idx++] = sym;
-                else if (sym === 16) { const r = needBits(2) + 3, p = allLens[idx - 1]; for (let k = 0; k < r; k++) allLens[idx++] = p; }
-                else if (sym === 17) { const r = needBits(3) + 3; for (let k = 0; k < r; k++) allLens[idx++] = 0; }
-                else { const r = needBits(7) + 11; for (let k = 0; k < r; k++) allLens[idx++] = 0; }
-              }
-              litTree = buildTree(allLens.subarray(0, hlit));
-              distTree = buildTree(allLens.subarray(hlit));
-            }
-            while (true) {
-              const sym = decodeSym(litTree);
-              if (sym < 256) out.push(sym);
-              else if (sym === 256) break;
-              else {
-                const lIdx = sym - 257, length = lenBase[lIdx] + needBits(lenExtra[lIdx]);
-                const dIdx = decodeSym(distTree), dist = distBase[dIdx] + needBits(distExtra[dIdx]);
-                for (let k = 0; k < length; k++) out.push(out[out.length - dist]);
-              }
-            }
-          } else throw new Error("Inflate: tipe blok tidak valid.");
-        }
-        return new Uint8Array(out);
-      }
-
-      async function decompressBytes(bytes, isRaw = false) {
-        return isRaw ? inflateRawPureJS(bytes) : inflateRawPureJS(bytes.subarray(2));
-      }
-
-      /* =========================================================================
-         4. MESIN DEKRIPSI BERLAPIS REKURSIF (8 Lapisan, Maks 12 Iterasi)
-         ========================================================================= */
-      function isLua53Bytecode(bytes) {
-        return bytes && bytes.length >= 34 &&
-          (bytes[0] === 0x1b || bytes[0] === 0x1c) &&
-          bytes[1] === 0x4c && bytes[2] === 0x75 && bytes[3] === 0x61 && bytes[4] === 0x53;
-      }
-
-      function xdecryptStr(buf) {
-        const n = buf.length;
-        if (n === 0) return new Uint8Array(0);
-        const b = new Uint8Array(buf);
-        if (n <= 40) {
-          if (n >= 2) {
-            const v6 = (n % 255) ^ b[0], v7 = n + v6;
-            let v8 = v6 + 2 * n;
-            for (let i = 1; i < n; i++) { b[i] ^= v8 % 255; v8 += v7; }
-          }
-          b[0] ^= n % 255;
-        } else {
-          const v12 = b[0], v15 = v12 ^ (n % 255);
-          let v11 = n;
-          for (let i = 1; i < n; i++) { v11 += v15 + n; b[i] ^= v11 % 255; }
-          b[0] ^= n % 255;
-        }
-        return b;
-      }
-
-      function patchAndParseLuac(inputBytes) {
-        const out = new Uint8Array(inputBytes);
-        const dv = new DataView(out.buffer, out.byteOffset, out.byteLength);
-        const encryptedStrings = (out[0] === 0x1c);
-
-        const intSize = out[12] || 4;
-        const sizeTSize = out[13] || 4;
-        const insSize = out[14] || 4;
-        const luaIntSize = out[15] || 8;
-        const luaNumSize = out[16] || 8;
-        let pos = 17 + luaIntSize + luaNumSize + 1;
-
-        const allStrings = [], allConstants = [], allProtos = [];
-        let funcCounter = 0, deadPatchedCount = 0;
-
-        const rb = () => out[pos++];
-        const ri = () => { const v = dv.getInt32(pos, true); pos += intSize; return v; };
-        const rSizeT = () => {
-          if (sizeTSize === 8) {
-            const lo = dv.getUint32(pos, true), hi = dv.getUint32(pos + 4, true);
-            pos += 8; return hi * 0x100000000 + lo;
-          }
-          const v = dv.getUint32(pos, true); pos += 4; return v;
-        };
-
-        const rs = () => {
-          let sz = rb();
-          if (sz === 255) sz = rSizeT();
-          if (sz === 0) return null;
-          sz -= 1;
-          const rp = pos, raw = out.subarray(pos, pos + sz);
-          pos += sz;
-          if (encryptedStrings) {
-            const dec = xdecryptStr(raw);
-            out.set(dec, rp);
-            return dec;
-          }
-          return new Uint8Array(raw);
-        };
-
-        const walkFunc = () => {
-          const id = funcCounter++, name = id === 0 ? "main" : `func_${id}`;
-          const srcBytes = rs(), source = srcBytes ? bytesToUtf8(srcBytes) : "";
-          if (srcBytes) { allStrings.push(srcBytes); allConstants.push({ kind: "Source", func: name, value: source }); }
-
-          const lineDefined = ri(), lastLineDefined = ri();
-          const numParams = rb(), isVararg = rb(), maxStackSize = rb();
-          const nc = ri(), codePos = pos, code = new Uint32Array(nc);
-          for (let i = 0; i < nc; i++) code[i] = dv.getUint32(codePos + i * insSize, true);
-          pos += nc * insSize;
-
-          // Layer 5: BFS Reachability Dead-Code Cleaner
-          const reachable = new Set(), q = [0];
-          for (let qh = 0; qh < q.length; qh++) {
-            const pc = q[qh];
-            if (pc < 0 || pc >= nc || reachable.has(pc)) continue;
-            reachable.add(pc);
-            const ins = code[pc], op = ins & 0x3f, sBx = ((ins >>> 14) & 0x3ffff) - 131071;
-            if (op === 30) q.push(pc + 1 + sBx);
-            else if (op === 31 || op === 32 || op === 33 || op === 34 || op === 35 || op === 41) { q.push(pc + 1); q.push(pc + 2); }
-            else if (op === 39 || op === 40 || op === 42) { q.push(pc + 1); q.push(pc + 1 + sBx); }
-            else if (op === 38) { /* RETURN */ }
-            else if (op === 2) { q.push(pc + 1); q.push(pc + 2); }
-            else q.push(pc + 1);
-          }
-
-          const patchedPcs = new Set();
-          for (let pc = 0; pc < nc; pc++) {
-            if (!reachable.has(pc)) {
-              const rep = pc === nc - 1 ? 0x00800026 : 0x00000000;
-              dv.setUint32(codePos + pc * insSize, rep, true);
-              code[pc] = rep;
-              patchedPcs.add(pc);
-              deadPatchedCount++;
-            }
-          }
-
-          const nk = ri(), constants = [];
-          for (let i = 0; i < nk; i++) {
-            const t = rb();
-            if (t === 0) constants.push({ type: "nil", value: null });
-            else if (t === 1) constants.push({ type: "boolean", value: rb() !== 0 });
-            else if (t === 3) {
-              const num = dv.getFloat64(pos, true); pos += luaNumSize;
-              constants.push({ type: "number", value: num });
-              allConstants.push({ kind: "Float", func: name, value: String(num) });
-            } else if (t === 19) {
-              const iv = dv.getBigInt64(pos, true); pos += luaIntSize;
-              constants.push({ type: "integer", value: iv });
-              allConstants.push({ kind: "Integer", func: name, value: iv.toString() });
-            } else if (t === 4 || t === 20) {
-              const st = rs(), strVal = st ? bytesToUtf8(st) : "";
-              if (st) { allStrings.push(st); allConstants.push({ kind: "String", func: name, value: strVal }); }
-              constants.push({ type: "string", value: strVal, raw: st });
-            } else constants.push({ type: "unknown", value: null });
-          }
-
-          const nu = ri(), upvalues = [];
-          for (let i = 0; i < nu; i++) upvalues.push({ instack: rb(), idx: rb(), name: "" });
-
-          const np = ri(), protos = [];
-          for (let i = 0; i < np; i++) protos.push(walkFunc());
-
-          const nl = ri(), lineInfo = new Int32Array(nl);
-          for (let i = 0; i < nl; i++) lineInfo[i] = ri();
-
-          const nloc = ri(), locVars = [];
-          for (let i = 0; i < nloc; i++) {
-            const st = rs(), lName = st ? bytesToUtf8(st) : "", startpc = ri(), endpc = ri();
-            if (st) { allStrings.push(st); allConstants.push({ kind: "Local", func: name, value: lName }); }
-            locVars.push({ name: lName, startpc, endpc });
-          }
-
-          const nupn = ri();
-          for (let i = 0; i < nupn; i++) {
-            const st = rs(), uName = st ? bytesToUtf8(st) : "";
-            if (st) { allStrings.push(st); allConstants.push({ kind: "Upvalue", func: name, value: uName }); }
-            if (i < upvalues.length) upvalues[i].name = uName;
-          }
-
-          const proto = {
-            id, name, source, lineDefined, lastLineDefined, numParams, isVararg, maxStackSize,
-            code, patchedPcs, constants, upvalues, protos, lineInfo, locVars
-          };
-          allProtos.push(proto);
-          return proto;
-        };
-
-        const rootProto = walkFunc();
-        out[0] = 0x1b;
-        allProtos.sort((a, b) => a.id - b.id);
-        return { luacBytes: out, allStrings, allConstants, rootProto, allProtos, funcCount: funcCounter, deadPatchedCount };
-      }
-
-      async function decryptAesWrapper(text) {
-        if (!text.includes("_B64=") || !text.includes("_K1=") || !text.includes("_IV=")) return null;
-        const m1 = parseInt(text.match(/_M1=(\d+)/)[1], 10), m2 = parseInt(text.match(/_M2=(\d+)/)[1], 10);
-        const k1 = text.match(/_K1=\{([^}]+)\}/)[1].split(",").map(x => parseInt(x.trim(), 10));
-        const k2 = text.match(/_K2=\{([^}]+)\}/)[1].split(",").map(x => parseInt(x.trim(), 10));
-        const iv = base64ToBytes(text.match(/_IV='([^']+)'/)[1]);
-        const ct = base64ToBytes(text.match(/_B64='([^']+)'/)[1]);
-        const key = new Uint8Array([...k1.map(x => (x ^ m1) & 0xff), ...k2.map(x => (x ^ m2) & 0xff)]);
-        return bytesToLatin1(await aes256CbcDecrypt(ct, key, iv)).trim();
-      }
-
-      function extractDecimalEscapedEq(text) {
-        const m = text.match(/\(\s*"((?:\\\d{1,3})+)"\s*\)/);
-        if (!m) return null;
-        const arr = [...m[1].matchAll(/\\(\d{1,3})/g)].map(x => parseInt(x[1], 10) & 0xff);
-        const dec = bytesToLatin1(new Uint8Array(arr));
-        return dec.startsWith("=") ? dec : null;
-      }
-
-      async function decodeAndroluaEq(s) {
-        const v7 = base64ToBytes("H" + s.trim().slice(1).replace(/\s+/g, ""));
-        const v16 = new Uint8Array(v7.length);
-        let v30 = 0;
-        for (let i = 0; i < v7.length; i++) { v30 ^= v7[i]; v16[i] = v30; }
-        v16[0] = 0x78;
-        return await decompressBytes(v16, false);
-      }
-
-      async function decryptTwoStageSha256Aes(text, loaderEq) {
-        const rx = /local\s+[A-Za-z0-9_]+\s*=\s*(?:\[\[([\s\S]{100,}?)\]\]|["']([A-Za-z0-9+/=\s]{100,})["'])/g;
-        const vars = [];
-        let m;
-        while ((m = rx.exec(text)) !== null) {
-          const v = (m[1] || m[2] || "").replace(/\s+/g, "");
-          if (v.length >= 100) vars.push(v);
-        }
-        if (vars.length < 2) return null;
-        const lp = patchAndParseLuac(await decodeAndroluaEq(loaderEq));
-        const iv1s = lp.allStrings.map(bytesToLatin1).filter(s => /^R_\d+$/.test(s));
-        if (!iv1s.length) return null;
-        const ct1 = base64ToBytes(vars[0]), ct2 = base64ToBytes(vars[1]);
-        const key1 = await sha256Bytes(ct2), iv1 = md5Bytes(latin1ToBytes(iv1s[0]));
-        const stage2 = bytesToLatin1(await aes256CbcDecrypt(ct1, key1, iv1)).trim();
-        if (!stage2.startsWith("=")) return null;
-        const s2p = patchAndParseLuac(await decodeAndroluaEq(stage2));
-        const iv2s = s2p.allStrings.map(bytesToLatin1).filter(s => /^S_\d+$/.test(s));
-        if (!iv2s.length) return null;
-        const v = key1[0] + 1, k1 = (4411468 ^ (v * 4099)) >>> 0, k2 = (4464051 ^ (v * 8191)) >>> 0;
-        const key2 = await sha256Bytes(latin1ToBytes(`false|false|false|C|C|C|function:|1423|${k1}|${k2}`));
-        const iv2 = md5Bytes(latin1ToBytes(iv2s[0]));
-        return bytesToLatin1(await decompressBytes(await aes256CbcDecrypt(ct2, key2, iv2), true)).trim();
-      }
-
-      async function tryExtractLayer6Inflater(allStrings) {
-        const chunks = allStrings.map(bytesToLatin1).map(s => s.trim()).filter(s => s.length >= 20 && /^[A-Za-z0-9+/=]+$/.test(s));
-        if (!chunks.length) return null;
-        const cands = [];
-        const joined = chunks.join("");
-        if (joined.startsWith("eNr") || joined.startsWith("eJw")) cands.push(joined);
-        for (const c of chunks) if (c.startsWith("eNr") || c.startsWith("eJw")) cands.push(c);
-        for (const b64 of cands) {
-          try {
-            const txt = bytesToUtf8(await decompressBytes(base64ToBytes(b64), false));
-            if (txt.length > 10) return txt;
-          } catch (_) {}
-        }
-        return null;
-      }
-
-      async function runRecursivePipeline(initialBytes) {
-        const layers = [];
-        let curBytes = initialBytes, curText = bytesToLatin1(initialBytes);
-        let parsed = null, plainLua = null;
-
-        for (let iter = 1; iter <= 12; iter++) {
-          if (curBytes && isLua53Bytecode(curBytes)) {
-            const wasEnc = curBytes[0] === 0x1c;
-            parsed = patchAndParseLuac(curBytes);
-            layers.push({
-              idx: layers.length + 1,
-              title: `Lapisan ${layers.length + 1}: Bytecode Lua 5.3${wasEnc ? " (xLoadString)" : ""}`,
-              desc: `${parsed.luacBytes.length.toLocaleString("id-ID")} B • ${parsed.funcCount} fungsi • ${parsed.deadPatchedCount} NOP dibersihkan.`,
-              bytes: parsed.luacBytes
-            });
-            curBytes = null;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const text = res[0].transcript;
+          if (res.isFinal) {
+            accumulatedFinal = (accumulatedFinal + " " + text).trim();
+            hasFinal = true;
           } else {
-            const aesRes = await decryptAesWrapper(curText);
-            if (aesRes !== null) {
-              layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: AES-256-CBC Wrapper`, desc: "Kunci 32-byte dipulihkan & didekripsi.", bytes: null });
-              curText = aesRes; continue;
-            }
-            if (!curText.trim().startsWith("=")) {
-              const decEq = extractDecimalEscapedEq(curText);
-              if (decEq !== null) {
-                const twoStage = await decryptTwoStageSha256Aes(curText, decEq);
-                if (twoStage !== null) {
-                  layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: Two-Stage SHA256/MD5 AES`, desc: "Stage 1, Stage 2, & Raw Deflate terbuka.", bytes: null });
-                  curText = twoStage; continue;
-                }
-                layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: Decimal-Escaped Loader`, desc: 'String "\\61..." didekode ke payload "=".', bytes: null });
-                curText = decEq; continue;
-              }
-            }
-
-            let eqPayload = null;
-            const trimmed = curText.trim();
-            if (/^=[A-Za-z0-9+/=\s]{24,}$/.test(trimmed)) eqPayload = trimmed;
-            else {
-              const ml = curText.match(/loadstring\(\s*"(=[\s\S]*?)"\s*\)/);
-              if (ml) eqPayload = ml[1];
-              else {
-                const ma = curText.match(/=[A-Za-z0-9+/]{24,}={0,2}/);
-                if (ma) eqPayload = ma[0];
-              }
-            }
-
-            if (!eqPayload) {
-              if (layers.length === 0) throw new Error("Format tidak dikenali. Pastikan file adalah .luac Lua 5.3 atau skrip AndroLua+/Jieshuo terenkripsi.");
-              plainLua = curText; break;
-            }
-
-            const dec = await decodeAndroluaEq(eqPayload);
-            if (!isLua53Bytecode(dec)) {
-              const txt = bytesToUtf8(dec);
-              layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: Sumber Lua Langsung`, desc: `Dekompresi zlib menghasilkan teks Lua asli (${dec.length} B).`, bytes: null });
-              if (txt.includes("_B64=") || extractDecimalEscapedEq(txt)) { curText = txt; continue; }
-              plainLua = txt; break;
-            }
-
-            parsed = patchAndParseLuac(dec);
-            layers.push({
-              idx: layers.length + 1,
-              title: `Lapisan ${layers.length + 1}: AndroLua+ '=' → Lua 5.3`,
-              desc: `${parsed.luacBytes.length.toLocaleString("id-ID")} B • ${parsed.funcCount} fungsi • ${parsed.deadPatchedCount} NOP anti-decompiler.`,
-              bytes: parsed.luacBytes
-            });
-          }
-
-          if (parsed) {
-            const strs = parsed.allStrings.map(bytesToLatin1);
-            if (parsed.allStrings.length >= 2 && isHexBytes(parsed.allStrings[0]) && parsed.allStrings[0].length > 40) {
-              try {
-                const kfStr = bytesToLatin1(hexToBytes(strs[0]));
-                if (kfStr.startsWith("=")) {
-                  const kfP = patchAndParseLuac(await decodeAndroluaEq(kfStr));
-                  const key = kfP.allStrings[0], enc = hexToBytes(strs[1]);
-                  const iv = enc.subarray(0, 16), ct = enc.subarray(16);
-                  let prev = iv;
-                  const res = new Uint8Array(ct.length);
-                  for (let i = 0; i < ct.length; i += 16) {
-                    const blk = ct.subarray(i, i + 16);
-                    for (let j = 0; j < blk.length; j++) res[i + j] = blk[j] ^ key[j % key.length] ^ prev[j];
-                    prev = blk;
-                  }
-                  const pad = res[res.length - 1];
-                  curText = bytesToLatin1((pad > 0 && pad <= 16) ? res.subarray(0, res.length - pad) : res);
-                  layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: CBC-XOR Hex Loader`, desc: "Dekripsi 16-byte CBC-XOR berhasil.", bytes: null });
-                  continue;
-                }
-              } catch (_) {}
-            }
-
-            const nestedEq = strs.find(s => /^=[A-Za-z0-9+/]{24,}={0,2}$/.test(s.trim()));
-            if (nestedEq && parsed.rootProto.code.length <= 25) { curText = nestedEq.trim(); continue; }
-
-            const l6 = await tryExtractLayer6Inflater(parsed.allStrings);
-            if (l6 !== null) {
-              layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: Embedded Base64 + Inflater`, desc: `Kode sumber Lua asli diekstrak (${l6.length} karakter).`, bytes: null });
-              if (l6.includes("_B64=") || extractDecimalEscapedEq(l6)) { curText = l6; continue; }
-              plainLua = l6; break;
-            }
-            break;
+            interimChunk += text;
           }
         }
-        return { layers, parsed, plainLua };
+
+        latestInterim = interimChunk.trim();
+        const preview = (accumulatedFinal + " " + latestInterim).trim();
+
+        if (preview) {
+          userTranscript.textContent = "Mendengarkan: \"" + preview + "\"";
+          // Lebih cepat untuk tes huruf A-Z (900ms), normal untuk kalimat (1600ms)
+          const delay = hasFinal ? 450 : (stageSelect.value === "tes_az" ? 950 : 1600);
+          clearSilenceTimer();
+          silenceTimer = setTimeout(() => flushSpokenBuffer(), delay);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        recognition = null;
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          const msg = "Izin mikrofon ditolak. Mohon izinkan akses mikrofon di pengaturan browser.";
+          assistantText.textContent = msg;
+          setStatus("Izin Mikrofon Ditolak");
+          SFX.error();
+          toggleCallMode(false);
+          speakText(msg);
+          return;
+        }
+        // Jika sunyi (no-speech), nyalakan kembali otomatis
+        if ((isCallActive || waitingBreathConfirm) && !isSpeaking && !isProcessing && !isBreathRunning) {
+          restartTimer = setTimeout(() => startListening(), 250);
+        }
+      };
+
+      recognition.onend = () => {
+        recognition = null;
+        if ((accumulatedFinal || latestInterim) && !isSpeaking && !isProcessing) {
+          flushSpokenBuffer();
+          return;
+        }
+        if ((isCallActive || waitingBreathConfirm) && !isSpeaking && !isProcessing && !isBreathRunning) {
+          restartTimer = setTimeout(() => startListening(), 200);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        recognition = null;
+        if ((isCallActive || waitingBreathConfirm) && !isSpeaking && !isProcessing && !isBreathRunning) {
+          restartTimer = setTimeout(() => startListening(), 350);
+        }
+      }
+    }
+
+    function toggleCallMode(forceState = null) {
+      ensureAudioContext();
+      const nextState = forceState !== null ? forceState : !isCallActive;
+      isCallActive = nextState;
+      waitingBreathConfirm = false;
+
+      if (isCallActive) {
+        stopAllTreatments();
+        SFX.callOn();
+        vibrate([60, 40, 80]);
+        btnMic.textContent = "Matikan Panggilan (Hentikan Dialog)";
+        btnMic.classList.add("active");
+        btnMic.setAttribute("aria-pressed", "true");
+        setStatus("Mikrofon Aktif — Menghubungkan...", "listening");
+
+        if (conversationHistory.length === 0) {
+          triggerStageIntro(stageSelect.value);
+        } else {
+          startListening();
+        }
+      } else {
+        SFX.callOff();
+        vibrate([100, 50, 60]);
+        btnMic.textContent = "Mulai Bicara (Aktifkan Mikrofon)";
+        btnMic.classList.remove("active");
+        btnMic.setAttribute("aria-pressed", "false");
+        pauseRecognitionTemporarily();
+        stopTTS();
+        stopAllTreatments();
+        isProcessing = false;
+        setStatus("Mikrofon Nonaktif");
+      }
+    }
+
+    // =========================================================================
+    // LATIHAN PERNAPASAN (TANPA MIKROFON -> KONFIRMASI BARU AKTIFKAN MIKROFON)
+    // =========================================================================
+    function stopBreathExercise() {
+      isBreathRunning = false;
+      waitingBreathConfirm = false;
+      try {
+        breathAudioPlayer.onended = null;
+        breathAudioPlayer.onerror = null;
+        breathAudioPlayer.pause();
+        breathAudioPlayer.removeAttribute("src");
+        breathAudioPlayer.load();
+      } catch (e) {}
+    }
+
+    function startBreathExercise() {
+      stopAllTreatments();
+      stopTTS();
+      // Pastikan mikrofon mati total selama latihan pernapasan
+      pauseRecognitionTemporarily();
+
+      isBreathRunning = true;
+      waitingBreathConfirm = false;
+      btnTreatment.textContent = "Hentikan Latihan Pernapasan";
+      btnTreatment.classList.add("running");
+
+      const introText = "Ayo kita latihan pernapasan bersama. Ikuti suara napas ini ya. Tarik napas pelan lewat hidung, lalu hembuskan lewat mulut.";
+      assistantText.textContent = introText;
+      setStatus("Latihan Pernapasan (Mikrofon Nonaktif)", "speaking");
+
+      speakText(introText, () => {
+        if (!isBreathRunning) return;
+        let count = 0;
+
+        function playNextBreath() {
+          if (!isBreathRunning) return;
+          count++;
+
+          if (count > BREATH_REPEAT_TARGET) {
+            isBreathRunning = false;
+            btnTreatment.textContent = "Mulai Latihan Terpilih";
+            btnTreatment.classList.remove("running");
+
+            // Setelah selesai, baru nyalakan konfirmasi & mikrofon
+            waitingBreathConfirm = true;
+            const confirmMsg = "Latihan pernapasan sudah selesai. Apakah kamu mau latihan pernafasan lagi?";
+            assistantText.textContent = confirmMsg;
+            speakText(confirmMsg);
+            return;
+          }
+
+          setStatus("Latihan Napas (" + count + "/" + BREATH_REPEAT_TARGET + ")", "speaking");
+          userTranscript.textContent = "Siklus napas ke-" + count + " dari " + BREATH_REPEAT_TARGET;
+
+          breathAudioPlayer.volume = ttsVolume;
+          breathAudioPlayer.src = BREATH_AUDIO_URL;
+          breathAudioPlayer.onended = () => { if (isBreathRunning) playNextBreath(); };
+          breathAudioPlayer.onerror = () => { if (isBreathRunning) playNextBreath(); };
+          breathAudioPlayer.play().catch(() => { if (isBreathRunning) playNextBreath(); });
+        }
+
+        playNextBreath();
+      });
+    }
+
+    // =========================================================================
+    // LATIHAN INTONASI + SENSOR SUARA LONCENG (SENSITIVITAS DITURUNKAN)
+    // =========================================================================
+    function stopIntonationSensor() {
+      isIntonationRunning = false;
+      sensorBox.classList.remove("visible");
+      if (intonationRaf) {
+        cancelAnimationFrame(intonationRaf);
+        intonationRaf = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      analyser = null;
+      meterFill.style.width = "0%";
+      meterFill.classList.remove("loud");
+    }
+
+    async function startIntonationExercise() {
+      stopAllTreatments();
+      pauseRecognitionTemporarily();
+      ensureAudioContext();
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        SFX.error();
+        const msg = "Izin mikrofon dibutuhkan untuk sensor suara latihan intonasi.";
+        assistantText.textContent = msg;
+        speakText(msg);
+        return;
       }
 
-      /* =========================================================================
-         5. TABEL 47 OPCODE LUA 5.3 & DISASSEMBLER
-         ========================================================================= */
-      const OPCODES = [
-        ["MOVE","ABC"],["LOADK","ABx"],["LOADKX","ABx"],["LOADBOOL","ABC"],["LOADNIL","ABC"],
-        ["GETUPVAL","ABC"],["GETTABUP","ABC"],["GETTABLE","ABC"],["SETTABUP","ABC"],["SETUPVAL","ABC"],
-        ["SETTABLE","ABC"],["NEWTABLE","ABC"],["SELF","ABC"],["ADD","ABC"],["SUB","ABC"],
-        ["MUL","ABC"],["MOD","ABC"],["POW","ABC"],["DIV","ABC"],["IDIV","ABC"],
-        ["BAND","ABC"],["BOR","ABC"],["BXOR","ABC"],["SHL","ABC"],["SHR","ABC"],
-        ["UNM","ABC"],["BNOT","ABC"],["NOT","ABC"],["LEN","ABC"],["CONCAT","ABC"],
-        ["JMP","AsBx"],["EQ","ABC"],["LT","ABC"],["LE","ABC"],["TEST","ABC"],
-        ["TESTSET","ABC"],["CALL","ABC"],["TAILCALL","ABC"],["RETURN","ABC"],["FORLOOP","AsBx"],
-        ["FORPREP","AsBx"],["TFORCALL","ABC"],["TFORLOOP","AsBx"],["SETLIST","ABC"],["CLOSURE","ABx"],
-        ["VARARG","ABC"],["EXTRAARG","Ax"]
+      isIntonationRunning = true;
+      sensorBox.classList.add("visible");
+      btnTreatment.textContent = "Hentikan Sensor Latihan Intonasi";
+      btnTreatment.classList.add("running");
+
+      const ctx = ensureAudioContext();
+      const source = ctx.createMediaStreamSource(micStream);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      source.connect(analyser);
+
+      const introMsg = "Ayo latihan intonasi suara tinggi dan rendah! Coba ucapkan suara yang lantang. Kalau suaramu benar-benar keras, lonceng akan berbunyi. Kalau masih pelan, lonceng tidak bunyi ya.";
+      assistantText.textContent = introMsg;
+      speakText(introMsg);
+
+      const timeData = new Uint8Array(analyser.fftSize);
+      // Ambang batas RMS tinggi agar suara pelan/bisik-bisik TIDAK membunyikan lonceng
+      const LOUD_RMS_THRESHOLD = 0.24;
+
+      function monitorVolume() {
+        if (!isIntonationRunning || !analyser) return;
+        analyser.getByteTimeDomainData(timeData);
+
+        let sumSquares = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const normalized = (timeData[i] - 128) / 128;
+          sumSquares += normalized * normalized;
+        }
+        const rms = Math.sqrt(sumSquares / timeData.length);
+        const pct = Math.min(100, Math.round((rms / 0.35) * 100));
+
+        meterFill.style.width = pct + "%";
+
+        if (!isSpeaking && rms >= LOUD_RMS_THRESHOLD) {
+          meterFill.classList.add("loud");
+          sensorStatus.textContent = "Bagus! Suaramu lantang! (Lonceng berbunyi)";
+          const now = Date.now();
+          if (now - lastBellTime > 1500) {
+            lastBellTime = now;
+            playBellSound();
+            vibrate(60);
+          }
+        } else {
+          meterFill.classList.remove("loud");
+          if (!isSpeaking) {
+            sensorStatus.textContent = "Suara masih kecil — coba bersuara lebih keras ya.";
+          }
+        }
+
+        intonationRaf = requestAnimationFrame(monitorVolume);
+      }
+
+      monitorVolume();
+    }
+
+    function stopAllTreatments() {
+      stopBreathExercise();
+      stopIntonationSensor();
+      btnTreatment.textContent = "Mulai Latihan Terpilih";
+      btnTreatment.classList.remove("running");
+    }
+
+    // =========================================================================
+    // KOMUNIKASI KE SERVER AI
+    // =========================================================================
+    async function sendToAI(userMessage) {
+      isProcessing = true;
+      setStatus("Teman Bicara sedang berpikir...", "thinking");
+
+      const messages = [
+        { role: "system", content: SYSTEM_PROMPT },
+        ...conversationHistory.slice(-20),
+        { role: "user", content: userMessage }
       ];
 
-      function decIns(ins) {
-        return {
-          op: ins & 0x3f,
-          A: (ins >>> 6) & 0xff,
-          C: (ins >>> 14) & 0x1ff,
-          B: (ins >>> 23) & 0x1ff,
-          Bx: (ins >>> 14) & 0x3ffff,
-          sBx: ((ins >>> 14) & 0x3ffff) - 131071,
-          Ax: (ins >>> 6) & 0x3ffffff
-        };
-      }
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: JSON.stringify({
+            data: {
+              model: MODEL_NAME,
+              messages: messages,
+              timeZone: "Asia/Jakarta",
+              countryCode: "ID"
+            }
+          })
+        });
 
-      function fmtConst(c) {
-        if (!c || c.type === "nil") return "nil";
-        if (c.type === "boolean") return c.value ? "true" : "false";
-        if (c.type === "number" || c.type === "integer") return String(c.value);
-        if (c.type === "string") return escapeLuaStr(c.value);
-        return "nil";
-      }
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const json = await response.json();
+        const reply = json?.result?.choices?.[0]?.message?.content?.trim();
+        if (!reply) throw new Error("Respons kosong");
 
-      function disassembleProto(proto) {
-        const lines = [`=== Function #${proto.id} (${proto.name}) | params=${proto.numParams} vararg=${proto.isVararg} stack=${proto.maxStackSize} ===`];
-        const rk = (v) => v >= 256 ? fmtConst(proto.constants[v - 256]) : `R${v}`;
-        const up = (u) => (proto.upvalues[u] && proto.upvalues[u].name) ? proto.upvalues[u].name : (u === 0 && proto.id === 0 ? "_ENV" : `U${u}`);
-        for (let pc = 0; pc < proto.code.length; pc++) {
-          const { op, A, B, C, Bx, sBx, Ax } = decIns(proto.code[pc]);
-          const [nm, mode] = OPCODES[op] || [`OP_${op}`, "ABC"];
-          const ln = pc < proto.lineInfo.length ? proto.lineInfo[pc] : 0;
-          const args = mode === "ABC" ? `${A} ${B} ${C}` : mode === "ABx" ? `${A} ${Bx}` : mode === "AsBx" ? `${A} ${sBx}` : `${Ax}`;
-          let cmt = "";
-          if (proto.patchedPcs && proto.patchedPcs.has(pc)) cmt = "[NOP Dead-Code]";
-          else if (op === 1) cmt = fmtConst(proto.constants[Bx]);
-          else if (op === 5 || op === 9) cmt = up(B);
-          else if (op === 6) cmt = `${up(B)}[${rk(C)}]`;
-          else if (op === 8) cmt = `${up(A)}[${rk(B)}] = ${rk(C)}`;
-          else if (op === 7 || op === 12) cmt = `R${B}[${rk(C)}]`;
-          else if (op === 10) cmt = `R${A}[${rk(B)}] = ${rk(C)}`;
-          else if (op === 30 || op === 39 || op === 40 || op === 42) cmt = `-> PC ${pc + 1 + sBx}`;
-          else if (op === 44) cmt = `proto #${proto.protos[Bx] ? proto.protos[Bx].id : Bx}`;
-          lines.push(`  [${String(pc).padStart(4," ")}] L${String(ln).padStart(4," ")}  ${nm.padEnd(9," ")} ${args.padEnd(13," ")}${cmt ? " ; " + cmt : ""}`);
+        if (!isCallActive) {
+          isProcessing = false;
+          return;
         }
-        return lines.join("\n");
-      }
 
-      /* =========================================================================
-         6. MESIN DEKOMPILER LUA 5.3 v3 (CFG + LIVENESS/DEF-USE + AST)
-         ========================================================================= */
-      const BIN_PREC = {
-        "or": 1, "and": 2,
-        "==": 3, "~=": 3, "<": 3, "<=": 3, ">": 3, ">=": 3,
-        "|": 4, "~": 5, "&": 6, "<<": 7, ">>": 7,
-        "..": 8, "+": 9, "-": 9, "*": 10, "/": 10, "//": 10, "%": 10, "^": 12
+        conversationHistory.push({ role: "user", content: userMessage });
+        conversationHistory.push({ role: "assistant", content: reply });
+        if (conversationHistory.length > 30) {
+          conversationHistory = conversationHistory.slice(-30);
+        }
+
+        assistantText.textContent = reply;
+        isProcessing = false;
+        speakText(reply);
+      } catch (err) {
+        isProcessing = false;
+        if (!isCallActive) return;
+        SFX.error();
+        const errMsg = "Maaf teman, sinyal internet sedang terganggu. Coba bicara sekali lagi ya.";
+        assistantText.textContent = errMsg;
+        setStatus("Gangguan Jaringan");
+        speakText(errMsg);
+      }
+    }
+
+    function triggerStageIntro(stage) {
+      const prompts = {
+        tes_az: "Halo Teman Bicara! Kita mulai fitur Tes Pelafalan Huruf A sampai Z. Sapa aku singkat dan minta aku melafalkan huruf A dulu ya.",
+        taktil_zrsv: "Halo Teman Bicara! Kita mulai latihan Raba Papan Tekstur untuk huruf Z kasar, S halus spons, R bergelombang, dan V licin. Ajak aku meraba satu tekstur dulu dan melafalkan hurufnya ya.",
+        kata_sederhana: "Halo Teman Bicara! Kita mulai fitur Tebak dan Buat Kata Sederhana dari huruf R, S, Z, dan V. Pilih satu kata sehari-hari secara acak, sebutkan ke aku, lalu tanya ke aku ada huruf apa di dalam kata itu.",
+        reseptif_ekspresif: "Halo Teman Bicara! Kita mulai fitur Bahasa Reseptif dan Ekspresif. Jelaskan dengan bahasa santai satu contoh kalimat dulu, lalu beri kesempatan aku membuat kalimat sendiri."
       };
+      sendToAI(prompts[stage] || prompts.tes_az);
+    }
 
-      const E = {
-        lit: (val, rawStr = null) => ({ kind: "lit", val, rawStr, prec: 15, pure: true }),
-        ident: (name, isEnv = false) => ({ kind: "ident", name, isEnv, prec: 15, pure: true }),
-        index: (obj, key, isConstKey = false) => ({ kind: "index", obj, key, isConstKey, prec: 14, pure: obj.pure && key.pure }),
-        unary: (op, arg) => ({ kind: "unary", op, arg, prec: 11, pure: arg.pure }),
-        binary: (op, left, right) => ({ kind: "binary", op, left, right, prec: BIN_PREC[op] || 9, pure: left.pure && right.pure }),
-        concat: (parts) => ({ kind: "concat", parts, prec: 8, pure: parts.every(p => p.pure) }),
-        call: (callee, args, isMethod = false, methodName = "") => ({ kind: "call", callee, args, isMethod, methodName, prec: 14, pure: false }),
-        table: (arrayEntries = [], hashEntries = []) => ({ kind: "table", arrayEntries, hashEntries, prec: 15, pure: false }),
-        func: (params, isVararg, bodyStmts) => ({ kind: "func", params, isVararg, bodyStmts, prec: 15, pure: false }),
-        vararg: () => ({ kind: "vararg", prec: 15, pure: true })
-      };
+    // =========================================================================
+    // EVENT LISTENER TOMBOL & NAVIGASI
+    // =========================================================================
+    btnMic.addEventListener("click", () => {
+      toggleCallMode();
+    });
 
-      function isAlwaysTruthy(e) {
-        if (!e) return false;
-        if (e.kind === "lit") return e.val !== "nil" && e.val !== "false";
-        if (e.kind === "concat" || e.kind === "table" || e.kind === "func") return true;
-        return false;
+    btnTreatment.addEventListener("click", () => {
+      ensureAudioContext();
+      SFX.treatment();
+      vibrate(55);
+
+      if (isBreathRunning || isIntonationRunning) {
+        stopAllTreatments();
+        setStatus(isCallActive ? "Mikrofon Aktif — Silakan Bicara" : "Mikrofon Nonaktif", isCallActive ? "listening" : "");
+        return;
       }
 
-      function invertCond(expr) {
-        if (!expr) return E.lit("true");
-        if (expr.kind === "unary" && expr.op === "not ") return expr.arg;
-        if (expr.kind === "binary") {
-          const inv = { "==": "~=", "~=": "==", "<": ">=", ">=": "<", "<=": ">", ">": "<=" };
-          if (inv[expr.op]) return E.binary(inv[expr.op], expr.left, expr.right);
-          if (expr.op === "and") return E.binary("or", invertCond(expr.left), invertCond(expr.right));
-          if (expr.op === "or") return E.binary("and", invertCond(expr.left), invertCond(expr.right));
+      const mode = treatmentSelect.value;
+      if (mode === "napas") {
+        startBreathExercise();
+      } else if (mode === "intonasi") {
+        startIntonationExercise();
+      } else {
+        if (!isCallActive) {
+          isCallActive = true;
+          btnMic.textContent = "Matikan Panggilan (Hentikan Dialog)";
+          btnMic.classList.add("active");
+          btnMic.setAttribute("aria-pressed", "true");
         }
-        return E.unary("not ", expr);
+        sendToAI("Halo Teman Bicara! Pandu aku pemanasan mulut dan lidah secara santai satu gerakan dulu, lalu tunggu aku menjawab ya.");
       }
+    });
 
-      function renderExpr(expr, indent = "", parentPrec = 0) {
-        if (!expr) return "nil";
-        const wrap = (s, p) => (p < parentPrec ? `(${s})` : s);
-        switch (expr.kind) {
-          case "lit": return expr.val;
-          case "ident": return expr.name;
-          case "vararg": return "...";
-          case "index": {
-            if (expr.obj.kind === "ident" && expr.obj.isEnv && expr.isConstKey && isValidIdent(expr.key.rawStr)) {
-              return expr.key.rawStr;
-            }
-            const o = renderExpr(expr.obj, indent, 14);
-            if (expr.isConstKey && isValidIdent(expr.key.rawStr)) return `${o}.${expr.key.rawStr}`;
-            return `${o}[${renderExpr(expr.key, indent, 0)}]`;
-          }
-          case "unary": return wrap(`${expr.op}${renderExpr(expr.arg, indent, 11)}`, 11);
-          case "binary": {
-            const p = expr.prec;
-            const l = renderExpr(expr.left, indent, p);
-            const r = renderExpr(expr.right, indent, (expr.op === "^" || expr.op === "..") ? p : p + 1);
-            return wrap(`${l} ${expr.op} ${r}`, p);
-          }
-          case "concat": return wrap(expr.parts.map(pt => renderExpr(pt, indent, 8)).join(" .. "), 8);
-          case "call": {
-            const argsStr = expr.args.map(a => renderExpr(a, indent, 0)).join(", ");
-            if (expr.isMethod) return `${renderExpr(expr.callee, indent, 14)}:${expr.methodName}(${argsStr})`;
-            return `${renderExpr(expr.callee, indent, 14)}(${argsStr})`;
-          }
-          case "table": {
-            const all = [
-              ...expr.arrayEntries.map(v => ({ key: null, val: v })),
-              ...expr.hashEntries
-            ];
-            if (!all.length) return "{}";
-            const multiline = all.length > 2 || all.some(e => e.val.kind === "table" || e.val.kind === "func");
-            if (!multiline) {
-              return `{ ${all.map(e => e.key ? `${e.key} = ${renderExpr(e.val, indent, 0)}` : renderExpr(e.val, indent, 0)).join(", ")} }`;
-            }
-            const ii = indent + "  ";
-            const items = all.map(e => e.key ? `${ii}${e.key} = ${renderExpr(e.val, ii, 0)}` : `${ii}${renderExpr(e.val, ii, 0)}`);
-            return `{\n${items.join(",\n")}\n${indent}}`;
-          }
-          case "func": {
-            const pList = [...expr.params];
-            if (expr.isVararg) pList.push("...");
-            if (!expr.bodyStmts.length) return `function(${pList.join(", ")}) end`;
-            const body = renderStmts(expr.bodyStmts, indent + "  ");
-            return `function(${pList.join(", ")})\n${body}\n${indent}end`;
-          }
-          default: return "nil";
-        }
+    stageSelect.addEventListener("change", () => {
+      ensureAudioContext();
+      SFX.nav();
+      vibrate(35);
+      stopAllTreatments();
+      const label = stageSelect.options[stageSelect.selectedIndex].text;
+      userTranscript.textContent = "Berpindah ke: " + label;
+      if (isCallActive) {
+        triggerStageIntro(stageSelect.value);
+      } else {
+        speakText("Fitur dipilih: " + label + ". Tekan tombol Mulai Bicara untuk memulai.");
       }
+    });
 
-      function renderStmts(stmts, indent = "") {
-        const lines = [];
-        for (const st of stmts) {
-          if (st.kind === "local") {
-            if (st.expr === null) lines.push(`${indent}local ${st.names.join(", ")}`);
-            else if (st.names.length === 1 && st.expr.kind === "func") {
-              const pList = [...st.expr.params];
-              if (st.expr.isVararg) pList.push("...");
-              lines.push(`${indent}local function ${st.names[0]}(${pList.join(", ")})`);
-              if (st.expr.bodyStmts.length) lines.push(renderStmts(st.expr.bodyStmts, indent + "  "));
-              lines.push(`${indent}end`);
-            } else {
-              lines.push(`${indent}local ${st.names.join(", ")} = ${renderExpr(st.expr, indent, 0)}`);
-            }
-          } else if (st.kind === "assign") {
-            lines.push(`${indent}${st.lhs} = ${renderExpr(st.expr, indent, 0)}`);
-          } else if (st.kind === "expr") {
-            lines.push(`${indent}${renderExpr(st.expr, indent, 0)}`);
-          } else if (st.kind === "return") {
-            if (!st.exprs.length) lines.push(`${indent}return`);
-            else lines.push(`${indent}return ${st.exprs.map(e => renderExpr(e, indent, 0)).join(", ")}`);
-          } else if (st.kind === "break") {
-            lines.push(`${indent}break`);
-          } else if (st.kind === "if") {
-            lines.push(`${indent}if ${renderExpr(st.cond, indent, 0)} then`);
-            if (st.thenStmts.length) lines.push(renderStmts(st.thenStmts, indent + "  "));
-            for (const ei of (st.elseifs || [])) {
-              lines.push(`${indent}elseif ${renderExpr(ei.cond, indent, 0)} then`);
-              if (ei.stmts.length) lines.push(renderStmts(ei.stmts, indent + "  "));
-            }
-            if (st.elseStmts && st.elseStmts.length) {
-              lines.push(`${indent}else`);
-              lines.push(renderStmts(st.elseStmts, indent + "  "));
-            }
-            lines.push(`${indent}end`);
-          } else if (st.kind === "while") {
-            lines.push(`${indent}while ${renderExpr(st.cond, indent, 0)} do`);
-            if (st.bodyStmts.length) lines.push(renderStmts(st.bodyStmts, indent + "  "));
-            lines.push(`${indent}end`);
-          } else if (st.kind === "forin") {
-            lines.push(`${indent}for ${st.vars.join(", ")} in ${renderExpr(st.iterExpr, indent, 0)} do`);
-            if (st.bodyStmts.length) lines.push(renderStmts(st.bodyStmts, indent + "  "));
-            lines.push(`${indent}end`);
-          } else if (st.kind === "fornum") {
-            const sp = st.step && renderExpr(st.step) !== "1" ? `, ${renderExpr(st.step, indent, 0)}` : "";
-            lines.push(`${indent}for ${st.varName} = ${renderExpr(st.init, indent, 0)}, ${renderExpr(st.limit, indent, 0)}${sp} do`);
-            if (st.bodyStmts.length) lines.push(renderStmts(st.bodyStmts, indent + "  "));
-            lines.push(`${indent}end`);
-          }
-        }
-        return lines.join("\n");
-      }
+    treatmentSelect.addEventListener("change", () => {
+      ensureAudioContext();
+      SFX.nav();
+      vibrate(30);
+    });
 
-      /* TAHAP 1: Analisis CFG & Def-Use / Liveness */
-      function analyzeProtoCFG(proto) {
-        const code = proto.code, nc = code.length;
-        const leaders = new Set([0]);
-        const backEdges = new Map(); // headerPc -> maxBackPc
-        const tforMap = new Map(); // jmpPc -> { tforcallPc, tforloopPc, baseReg, numVars }
+    btnVolUp.addEventListener("click", () => {
+      ensureAudioContext();
+      ttsVolume = Math.min(1.0, Math.round((ttsVolume + 0.1) * 10) / 10);
+      ttsAudioPlayer.volume = ttsVolume;
+      breathAudioPlayer.volume = ttsVolume;
+      SFX.volUp();
+      vibrate(30);
+      const pct = Math.round(ttsVolume * 100);
+      volInfo.textContent = "Volume Suara: " + pct + "%";
+      if (!isSpeaking && !isBreathRunning) speakText("Volume suara " + pct + " persen.");
+    });
 
-        for (let pc = 0; pc < nc; pc++) {
-          const ins = decIns(code[pc]);
-          const { op, A, sBx } = ins;
-          if (op === 30) {
-            const target = pc + 1 + sBx;
-            leaders.add(target);
-            leaders.add(pc + 1);
-            if (sBx < 0) {
-              if (!backEdges.has(target) || pc > backEdges.get(target)) backEdges.set(target, pc);
-            } else if (target < nc && (code[target] & 0x3f) === 41 && target + 1 < nc && (code[target + 1] & 0x3f) === 42) {
-              const tfc = decIns(code[target]);
-              tforMap.set(pc, { tforcallPc: target, tforloopPc: target + 1, baseReg: tfc.A, numVars: tfc.C });
-            }
-          } else if (op === 39 || op === 40 || op === 42) {
-            leaders.add(pc + 1 + sBx);
-            leaders.add(pc + 1);
-          } else if (op === 31 || op === 32 || op === 33 || op === 34 || op === 35) {
-            leaders.add(pc + 1);
-            leaders.add(pc + 2);
-          }
-        }
+    btnVolDown.addEventListener("click", () => {
+      ensureAudioContext();
+      ttsVolume = Math.max(0.1, Math.round((ttsVolume - 0.1) * 10) / 10);
+      ttsAudioPlayer.volume = ttsVolume;
+      breathAudioPlayer.volume = ttsVolume;
+      SFX.volDown();
+      vibrate(30);
+      const pct = Math.round(ttsVolume * 100);
+      volInfo.textContent = "Volume Suara: " + pct + "%";
+      if (!isSpeaking && !isBreathRunning) speakText("Volume suara " + pct + " persen.");
+    });
 
-        // Petakan setiap PC ke ID Basic Block
-        const sortedLeaders = Array.from(leaders).filter(x => x >= 0 && x < nc).sort((a, b) => a - b);
-        const bbOf = new Int32Array(nc);
-        let curBB = 0;
-        for (let pc = 0; pc < nc; pc++) {
-          if (curBB + 1 < sortedLeaders.length && pc >= sortedLeaders[curBB + 1]) curBB++;
-          bbOf[pc] = curBB;
-        }
+    btnRepeat.addEventListener("click", () => {
+      ensureAudioContext();
+      SFX.click();
+      vibrate(35);
+      if (lastAssistantReply) speakText(lastAssistantReply);
+    });
 
-        // Hitung register yang di-capture oleh closure anak
-        const capturedRegs = new Set();
-        for (const child of proto.protos) {
-          for (const uv of child.upvalues) if (uv.instack === 1) capturedRegs.add(uv.idx);
-        }
+    btnReset.addEventListener("click", () => {
+      ensureAudioContext();
+      SFX.click();
+      vibrate(50);
+      stopAllTreatments();
+      conversationHistory = [];
+      userTranscript.textContent = "";
+      const resetMsg = "Sesi latihan sudah diulang dari awal. Tekan tombol Mulai Bicara atau pilih latihan untuk mulai lagi.";
+      assistantText.textContent = resetMsg;
+      if (isCallActive) toggleCallMode(false);
+      speakText(resetMsg);
+    });
 
-        // Kumpulkan semua pembacaan & penulisan register per PC
-        const readsAt = Array.from({ length: nc }, () => []);
-        const writesAt = Array.from({ length: nc }, () => []);
-        const hasSideEffect = new Uint8Array(nc);
-        const mutatedTableRegs = new Set();
-
-        for (let pc = 0; pc < nc; pc++) {
-          if (code[pc] === 0x00000000) continue;
-          const { op, A, B, C } = decIns(code[pc]);
-          const addR = (r) => { if (r >= 0 && r < 256) readsAt[pc].push(r); };
-          const addW = (r) => { if (r >= 0 && r < 256) writesAt[pc].push(r); };
-
-          if (op === 0) { addR(B); addW(A); }
-          else if (op === 1 || op === 2 || op === 3 || op === 5) { addW(A); }
-          else if (op === 4) { for (let r = A; r <= A + B; r++) addW(r); }
-          else if (op === 6) { addR(C); addW(A); }
-          else if (op === 7) { addR(B); addR(C); addW(A); }
-          else if (op === 8) { addR(B); addR(C); hasSideEffect[pc] = 1; }
-          else if (op === 9) { addR(A); hasSideEffect[pc] = 1; }
-          else if (op === 10) { addR(A); addR(B); addR(C); hasSideEffect[pc] = 1; }
-          else if (op === 11) { addW(A); }
-          else if (op === 12) { addR(B); addR(C); addW(A); addW(A + 1); }
-          else if (op >= 13 && op <= 24) { addR(B); addR(C); addW(A); }
-          else if (op >= 25 && op <= 28) { addR(B); addW(A); }
-          else if (op === 29) { for (let r = B; r <= C; r++) addR(r); addW(A); }
-          else if (op === 31 || op === 32 || op === 33) { addR(B); addR(C); }
-          else if (op === 34) { addR(A); }
-          else if (op === 35) { addR(B); addW(A); }
-          else if (op === 36 || op === 37) {
-            addR(A);
-            if (B > 1) for (let i = 1; i < B; i++) addR(A + i);
-            if (op === 36 && C >= 2) for (let i = 0; i < C - 1; i++) addW(A + i);
-            else if (op === 36 && C === 0) addW(A);
-            hasSideEffect[pc] = 1;
-          } else if (op === 38) {
-            if (B > 1) for (let i = 0; i < B - 1; i++) addR(A + i);
-            hasSideEffect[pc] = 1;
-          } else if (op === 40) { addR(A); addR(A + 1); addR(A + 2); addW(A + 3); }
-          else if (op === 41) { addR(A); addR(A + 1); addR(A + 2); for (let i = 1; i <= C; i++) addW(A + 2 + i); }
-          else if (op === 43) { addR(A); if (B > 0) for (let i = 1; i <= B; i++) addR(A + i); hasSideEffect[pc] = 1; }
-          else if (op === 44) { addW(A); }
-          else if (op === 45) { addW(A); }
-        }
-
-        // Analisis pemakaian per definisi (defPc -> { useCount, lastUsePc, crossBlock, clobbered })
-        const defInfo = new Map(); // key `${pc}:${reg}`
-        const mustBeLocalRegs = new Set(capturedRegs);
-        for (let p = 0; p < proto.numParams; p++) mustBeLocalRegs.add(p);
-
-        // Cek register yang dimodifikasi di dalam loop atau dipakai lintas blok
-        for (let pc = 0; pc < nc; pc++) {
-          const ins = decIns(code[pc]);
-          for (const r of writesAt[pc]) {
-            let useCount = 0, lastUsePc = -1, crossBlock = false, mutatedAfterUse = false;
-            const defBB = bbOf[pc];
-            const srcRegs = new Set(readsAt[pc]);
-            let srcClobbered = false, sideEffectBetween = false;
-
-            for (let j = pc + 1; j < nc; j++) {
-              const jIns = decIns(code[j]);
-              if (readsAt[j].includes(r)) {
-                useCount++;
-                lastUsePc = j;
-                if (bbOf[j] !== defBB) crossBlock = true;
-                if (jIns.op === 10 && jIns.A === r && (bbOf[j] !== defBB || useCount > 1)) {
-                  mutatedTableRegs.add(r);
-                  mutatedAfterUse = true;
-                }
-              }
-              if (writesAt[j].includes(r)) break; // di-redefine
-              if (useCount === 0) {
-                for (const sr of srcRegs) if (writesAt[j].includes(sr)) srcClobbered = true;
-                if (hasSideEffect[j] && hasSideEffect[pc]) {
-                  // Boleh jika j adalah CALL/SETLIST/SETTABLE yang mengonsumsi r
-                  const consumesR = readsAt[j].includes(r);
-                  if (!consumesR) sideEffectBetween = true;
-                }
-              }
-            }
-
-            // Jika r adalah target TESTSET atau ditulis di lebih dari 1 PC dalam loop, wajib local
-            if (ins.op === 35 || crossBlock || useCount > 1 || mutatedAfterUse) {
-              mustBeLocalRegs.add(r);
-            }
-            defInfo.set(`${pc}:${r}`, { useCount, lastUsePc, crossBlock, srcClobbered, sideEffectBetween });
-          }
-        }
-
-        // Tandai register target dari diamond-with-shortcut (TEST/TESTSET C=1; JMP)
-        for (let pc = 0; pc + 1 < nc; pc++) {
-          const ins = decIns(code[pc]), nxt = decIns(code[pc + 1]);
-          if ((ins.op === 34 || ins.op === 35) && ins.C === 1 && nxt.op === 30 && nxt.sBx > 0) {
-            mustBeLocalRegs.add(ins.A);
-          }
-        }
-
-        return { bbOf, backEdges, tforMap, capturedRegs, mustBeLocalRegs, mutatedTableRegs, defInfo };
-      }
-
-      /* TAHAP 2: Penamaan Simbol Cerdas Tanpa Shadowing */
-      function collectDescendantUpvalNames(proto, parentRegs, parentUpvals, outSet) {
-        for (const uv of proto.upvalues) {
-          if (uv.name && isValidIdent(uv.name)) outSet.add(uv.name);
-        }
-        for (const c of proto.constants) {
-          if (c.type === "string" && isValidIdent(c.value)) outSet.add(c.value);
-        }
-      }
-
-      function inferSmartName(expr, fallback, forbidden, usedNames, smartOn) {
-        if (!smartOn) {
-          let nm = fallback;
-          let idx = 2;
-          while (forbidden.has(nm) || usedNames.has(nm) || LUA_KEYWORDS.has(nm)) nm = `${fallback}_${idx++}`;
-          usedNames.add(nm);
-          return nm;
-        }
-        let cand = null;
-        if (expr) {
-          const s = renderExpr(expr, "", 0);
-          if (/^require\("cjson"\)/.test(s)) cand = "cjson";
-          else if (/^package\.searchpath/.test(s)) cand = "scriptPath";
-          else if (/^LuaDialog\(/.test(s)) cand = "dialog";
-          else if (/^ArrayList\(/.test(s)) cand = "list";
-          else if (/DOWNLOAD_SERVICE/.test(s)) cand = "dm";
-          else if (/DownloadManager\.Request/.test(s)) cand = "request";
-          else if (/\.enqueue\(/.test(s)) cand = "downloadId";
-          else if (/^Ticker\(/.test(s)) cand = "ticker";
-          else if (/DownloadManager\.Query/.test(s)) cand = "query";
-          else if (/\.query\(/.test(s)) cand = "cursor";
-          else if (/COLUMN_STATUS/.test(s)) cand = "status";
-          else if (/COLUMN_BYTES_DOWNLOADED/.test(s)) cand = "downloaded";
-          else if (/COLUMN_TOTAL_SIZE/.test(s)) cand = "total";
-          else if (/math\.floor\(/.test(s)) cand = "percent";
-          else if (/^FileInputStream/.test(s)) cand = "fis";
-          else if (/^FileOutputStream/.test(s)) cand = "fos";
-          else if (/^byte\[/.test(s)) cand = "buffer";
-          else if (/^File\(/.test(s)) cand = "fileObj";
-          else if (/^io\.open\(/.test(s)) cand = "file";
-          else if (/getPackageInfo/.test(s)) cand = "installedVersion";
-          else if (/getUserName/.test(s)) cand = "userName";
-          else if (/^string\.format\(/.test(s)) cand = "message";
-          else if (/api\.telegram\.org/.test(s)) cand = "url";
-          else if (/\.lower\(\)/.test(s)) cand = "lowerName";
-          else if (/^\{/.test(s)) cand = "tbl";
-          else if (expr.kind === "lit" && /^"https?:\/\//.test(expr.val)) cand = "url";
-          else if (expr.kind === "func") cand = "fn";
-        }
-        const base = (cand && isValidIdent(cand)) ? cand : fallback;
-        let nm = base, n = 2;
-        while (forbidden.has(nm) || usedNames.has(nm) || LUA_KEYWORDS.has(nm)) nm = `${base}${n++}`;
-        usedNames.add(nm);
-        return nm;
-      }
-
-      function inferCallbackParams(calleeStr, numParams, smartOn) {
-        if (!smartOn) return Array.from({ length: numParams }, (_, i) => `arg${i + 1}`);
-        if (/Http\.get/.test(calleeStr) && numParams === 2) return ["code", "content"];
-        if (/setOnItemClickListener/.test(calleeStr) && numParams === 4) return ["parent", "view", "position", "id"];
-        return Array.from({ length: numParams }, (_, i) => `arg${i + 1}`);
-      }
-
-      /* TAHAP 3 & 4: Dekompiler Struktural + Optimasi AST */
-      function decompileProto(proto, parentCtx = null, smartOn = true, paramHints = null) {
-        const code = proto.code, nc = code.length;
-        const cfg = analyzeProtoCFG(proto);
-
-        // Selesaikan upvalues dari induk
-        const upvals = [];
-        const forbidden = new Set();
-        for (let i = 0; i < proto.upvalues.length; i++) {
-          const uv = proto.upvalues[i];
-          let e;
-          if (proto.id === 0 && i === 0) e = E.ident("_ENV", true);
-          else if (parentCtx) {
-            if (uv.instack === 1 && parentCtx.localVars.has(uv.idx)) e = parentCtx.localVars.get(uv.idx);
-            else if (uv.instack === 1 && parentCtx.regs[uv.idx]) e = parentCtx.regs[uv.idx];
-            else if (uv.instack === 0 && parentCtx.upvals[uv.idx]) e = parentCtx.upvals[uv.idx];
-            else e = E.ident((uv.name && isValidIdent(uv.name)) ? uv.name : `upval_${i}`, uv.name === "_ENV");
-          } else {
-            e = E.ident((uv.name && isValidIdent(uv.name)) ? uv.name : (i === 0 ? "_ENV" : `upval_${i}`), i === 0 || uv.name === "_ENV");
-          }
-          upvals.push(e);
-          if (!e.isEnv) forbidden.add(e.name);
-        }
-        if (parentCtx && parentCtx.forbidden) {
-          for (const f of parentCtx.forbidden) forbidden.add(f);
-        }
-
-        const usedNames = new Set();
-        const params = [];
-        const localVars = new Map();
-        const declaredRegs = new Set();
-
-        for (let p = 0; p < proto.numParams; p++) {
-          const dbgName = proto.locVars[p] && isValidIdent(proto.locVars[p].name) && !/^[LA]\d+_\d+$/.test(proto.locVars[p].name)
-            ? proto.locVars[p].name : null;
-          const base = dbgName || (paramHints && paramHints[p]) || `arg${p + 1}`;
-          let nm = base, k = 2;
-          while (forbidden.has(nm) || usedNames.has(nm) || LUA_KEYWORDS.has(nm)) nm = `${base}_${k++}`;
-          usedNames.add(nm);
-          params.push(nm);
-          localVars.set(p, E.ident(nm, false));
-          declaredRegs.add(p);
-        }
-
-        const constExpr = (idx) => {
-          const c = proto.constants[idx];
-          if (!c || c.type === "nil") return E.lit("nil");
-          if (c.type === "boolean") return E.lit(c.value ? "true" : "false");
-          if (c.type === "number" || c.type === "integer") return E.lit(String(c.value));
-          if (c.type === "string") return E.lit(escapeLuaStr(c.value), c.value);
-          return E.lit("nil");
-        };
-
-        const isCondOp = (op) => op === 31 || op === 32 || op === 33 || op === 34 || op === 35;
-        let varSeq = 1;
-
-        const allocLocal = (r, expr, customName = null) => {
-          if (localVars.has(r)) return localVars.get(r);
-          const fallback = customName || `v${varSeq++}`;
-          const nm = inferSmartName(expr, fallback, forbidden, usedNames, customName ? false : smartOn);
-          const id = E.ident(nm, false);
-          localVars.set(r, id);
-          return id;
-        };
-
-        // Eksekusi simbolik dengan state register yang di-clone saat masuk cabang
-        const decompileRange = (startPc, endPc, initRegs, loopEndPc = -1, loopStartPc = -1) => {
-          const regs = [...initRegs];
-          const stmts = [];
-          let pc = startPc;
-          let lastMultret = null;
-
-          const getReg = (r) => regs[r] || localVars.get(r) || E.ident(`v${r}`, false);
-          const rk = (v) => (v >= 256 ? constExpr(v - 256) : getReg(v));
-
-          const emitDef = (r, expr, defPc, forceLocal = false) => {
-            if (expr && expr.kind === "ident" && expr.isEnv) { regs[r] = expr; return; }
-            const info = cfg.defInfo.get(`${defPc}:${r}`);
-            const isMutTable = expr && expr.kind === "table" && cfg.mutatedTableRegs.has(r);
-            const mustLocal = forceLocal || cfg.mustBeLocalRegs.has(r) || isMutTable ||
-              (info && (info.useCount > 1 || info.crossBlock || info.srcClobbered || info.sideEffectBetween));
-
-            if (mustLocal) {
-              const isNew = !declaredRegs.has(r);
-              const id = allocLocal(r, expr);
-              declaredRegs.add(r);
-              regs[r] = id;
-              if (isNew) stmts.push({ kind: "local", names: [id.name], expr });
-              else stmts.push({ kind: "assign", lhs: id.name, expr });
-            } else {
-              regs[r] = expr;
-            }
-          };
-
-          const parseCondAt = (cPc) => {
-            if (cPc + 1 >= nc) return null;
-            const ins = decIns(code[cPc]), nxt = decIns(code[cPc + 1]);
-            if (!isCondOp(ins.op) || nxt.op !== 30) return null;
-            const jumpTarget = (cPc + 1) + 1 + nxt.sBx;
-            let cond = null;
-            if (ins.op === 31) cond = E.binary(ins.A === 0 ? "==" : "~=", rk(ins.B), rk(ins.C));
-            else if (ins.op === 32) cond = E.binary(ins.A === 0 ? "<" : ">=", rk(ins.B), rk(ins.C));
-            else if (ins.op === 33) cond = E.binary(ins.A === 0 ? "<=" : ">", rk(ins.B), rk(ins.C));
-            else if (ins.op === 34) cond = ins.C === 0 ? getReg(ins.A) : invertCond(getReg(ins.A));
-            else if (ins.op === 35) cond = ins.C === 0 ? getReg(ins.B) : invertCond(getReg(ins.B));
-            return { cond, jumpTarget, nextPc: cPc + 2, op: ins.op, ins };
-          };
-
-          while (pc < endPc) {
-            if (code[pc] === 0x00000000) { pc++; continue; }
-
-            // While loop header
-            if (cfg.backEdges.has(pc) && pc !== loopStartPc) {
-              const backPc = cfg.backEdges.get(pc);
-              if (backPc < endPc) {
-                const body = decompileRange(pc, backPc, regs, backPc + 1, pc);
-                stmts.push({ kind: "while", cond: E.lit("true"), bodyStmts: body });
-                pc = backPc + 1;
-                continue;
-              }
-            }
-
-            const ins = decIns(code[pc]);
-            const { op, A, B, C, Bx, sBx } = ins;
-
-            // Generic FOR (JMP -> TFORCALL + TFORLOOP)
-            if (op === 30 && cfg.tforMap.has(pc)) {
-              const tf = cfg.tforMap.get(pc);
-              if (tf.tforcallPc < endPc) {
-                const iterExpr = getReg(tf.baseReg);
-                const iterVars = [];
-                for (let k = 1; k <= tf.numVars; k++) {
-                  const r = tf.baseReg + 2 + k;
-                  const hint = tf.numVars === 2 ? (k === 1 ? "_" : "item") : (renderExpr(iterExpr).includes("gmatch") ? "match" : `v${r}`);
-                  const id = allocLocal(r, null, hint);
-                  declaredRegs.add(r);
-                  regs[r] = id;
-                  iterVars.push(id.name);
-                }
-                const body = decompileRange(pc + 1, tf.tforcallPc, regs, tf.tforloopPc + 1, pc + 1);
-                stmts.push({ kind: "forin", vars: iterVars, iterExpr, bodyStmts: body });
-                pc = tf.tforloopPc + 1;
-                continue;
-              }
-            }
-
-            // Forward/Backward JMP
-            if (op === 30) {
-              const target = pc + 1 + sBx;
-              if (loopEndPc !== -1 && target === loopEndPc) stmts.push({ kind: "break" });
-              pc++;
-              continue;
-            }
-
-            // Numeric FOR
-            if (op === 40) {
-              const loopPc = pc + 1 + sBx;
-              const id = allocLocal(A + 3, null, "i");
-              declaredRegs.add(A + 3);
-              regs[A + 3] = id;
-              const body = decompileRange(pc + 1, loopPc, regs, loopPc + 1, pc + 1);
-              stmts.push({ kind: "fornum", varName: id.name, init: getReg(A), limit: getReg(A + 1), step: getReg(A + 2), bodyStmts: body });
-              pc = loopPc + 1;
-              continue;
-            }
-
-            // Conditional Branching + Diamond-with-Shortcut (and/or)
-            if (isCondOp(op)) {
-              const first = parseCondAt(pc);
-              if (first) {
-                const target1 = first.jumpTarget;
-
-                // Cek break keluar dari loop
-                if (loopEndPc !== -1 && target1 === loopEndPc) {
-                  stmts.push({ kind: "if", cond: invertCond(first.cond), thenStmts: [{ kind: "break" }], elseifs: [], elseStmts: [] });
-                  pc = first.nextPc;
-                  continue;
-                }
-
-                // Gabungkan kondisi 'and' berurutan menuju target1
-                let condExpr = first.cond;
-                let curPc = first.nextPc;
-                while (curPc < endPc) {
-                  const nxtC = parseCondAt(curPc);
-                  if (nxtC && nxtC.jumpTarget === target1) {
-                    condExpr = E.binary("and", condExpr, nxtC.cond);
-                    curPc = nxtC.nextPc;
-                  } else break;
-                }
-
-                const bound = Math.min(target1, endPc);
-
-                // Cek Diamond-with-Shortcut: target1-2 adalah TEST/TESTSET C=1 dan target1-1 adalah JMP -> target2
-                if (bound - 2 >= curPc && (code[bound - 1] & 0x3f) === 30) {
-                  const scCond = decIns(code[bound - 2]);
-                  const scJmp = decIns(code[bound - 1]);
-                  const target2 = bound + scJmp.sBx;
-                  if ((scCond.op === 34 || scCond.op === 35) && scCond.C === 1 && scJmp.sBx > 0 && target2 <= endPc) {
-                    const targetReg = scCond.A;
-                    if (!declaredRegs.has(targetReg)) {
-                      const id = allocLocal(targetReg, null);
-                      declaredRegs.add(targetReg);
-                      regs[targetReg] = id;
-                      stmts.push({ kind: "local", names: [id.name], expr: null });
-                    }
-                    const id = localVars.get(targetReg);
-                    const thenStmts = decompileRange(curPc, bound - 2, regs, loopEndPc, loopStartPc);
-                    if (scCond.op === 35) {
-                      thenStmts.push({ kind: "assign", lhs: id.name, expr: getReg(scCond.B) });
-                    }
-                    const fbStmts = decompileRange(bound, target2, regs, loopEndPc, loopStartPc);
-                    stmts.push({ kind: "if", cond: condExpr, thenStmts, elseifs: [], elseStmts: [] });
-                    stmts.push({ kind: "if", cond: invertCond(id), thenStmts: fbStmts, elseifs: [], elseStmts: [] });
-                    pc = target2;
-                    continue;
-                  }
-                }
-
-                // Cek standard if / else
-                let elseStart = -1, elseEnd = -1;
-                if (bound - 1 >= curPc && (code[bound - 1] & 0x3f) === 30) {
-                  const prevOp = bound - 2 >= curPc ? (code[bound - 2] & 0x3f) : -1;
-                  const jmpIns = decIns(code[bound - 1]);
-                  if (!isCondOp(prevOp) && jmpIns.sBx > 0) {
-                    elseStart = bound;
-                    elseEnd = Math.min(bound + jmpIns.sBx, endPc);
-                  }
-                }
-
-                const thenEnd = elseStart !== -1 ? bound - 1 : bound;
-                const thenStmts = decompileRange(curPc, thenEnd, regs, loopEndPc, loopStartPc);
-                const elseStmts = (elseStart !== -1 && elseEnd > elseStart)
-                  ? decompileRange(elseStart, elseEnd, regs, loopEndPc, loopStartPc) : [];
-
-                stmts.push({ kind: "if", cond: condExpr, thenStmts, elseifs: [], elseStmts });
-                pc = elseStart !== -1 ? elseEnd : bound;
-                continue;
-              }
-            }
-
-            // Instruksi Standar
-            if (op === 0) emitDef(A, getReg(B), pc);
-            else if (op === 1) emitDef(A, constExpr(Bx), pc);
-            else if (op === 2) { emitDef(A, constExpr((code[pc + 1] >>> 6) & 0x3ffffff), pc); pc++; }
-            else if (op === 3) { emitDef(A, E.lit(B !== 0 ? "true" : "false"), pc); if (C !== 0) pc++; }
-            else if (op === 4) { for (let r = A; r <= A + B; r++) emitDef(r, E.lit("nil"), pc); }
-            else if (op === 5) emitDef(A, upvals[B] || E.ident(`upval_${B}`), pc);
-            else if (op === 6) emitDef(A, E.index(upvals[B] || E.ident(`upval_${B}`), rk(C), C >= 256), pc);
-            else if (op === 7) emitDef(A, E.index(getReg(B), rk(C), C >= 256), pc);
-            else if (op === 8) {
-              const lhs = renderExpr(E.index(upvals[A] || E.ident(`upval_${A}`), rk(B), B >= 256), "", 0);
-              stmts.push({ kind: "assign", lhs, expr: rk(C) });
-            } else if (op === 9) {
-              const u = upvals[B] || E.ident(`upval_${B}`);
-              stmts.push({ kind: "assign", lhs: u.name, expr: getReg(A) });
-            } else if (op === 10) {
-              const obj = getReg(A), k = rk(B), v = rk(C);
-              if (obj && obj.kind === "table" && !declaredRegs.has(A)) {
-                const keyStr = (B >= 256 && isValidIdent(k.rawStr)) ? k.rawStr : `[${renderExpr(k, "", 0)}]`;
-                obj.hashEntries.push({ key: keyStr, val: v });
-              } else {
-                const lhs = renderExpr(E.index(obj, k, B >= 256), "", 0);
-                stmts.push({ kind: "assign", lhs, expr: v });
-              }
-            } else if (op === 11) {
-              emitDef(A, E.table([], []), pc);
-            } else if (op === 12) {
-              const obj = getReg(B), k = rk(C);
-              regs[A + 1] = obj;
-              regs[A] = { kind: "self", obj, method: (C >= 256 && isValidIdent(k.rawStr)) ? k.rawStr : renderExpr(k, "", 0) };
-            } else if (op >= 13 && op <= 24) {
-              const ops = { 13:"+",14:"-",15:"*",16:"%",17:"^",18:"/",19:"//",20:"&",21:"|",22:"~",23:"<<",24:">>" };
-              emitDef(A, E.binary(ops[op], rk(B), rk(C)), pc);
-            } else if (op >= 25 && op <= 28) {
-              const uops = { 25:"-", 26:"~", 27:"not ", 28:"#" };
-              emitDef(A, E.unary(uops[op], getReg(B)), pc);
-            } else if (op === 29) {
-              const parts = [];
-              for (let r = B; r <= C; r++) parts.push(getReg(r));
-              emitDef(A, E.concat(parts), pc);
-            } else if (op === 36 || op === 37) {
-              const target = getReg(A);
-              const isSelf = target && target.kind === "self";
-              const startArg = isSelf ? 2 : 1;
-              const args = [];
-              if (B === 0) {
-                const lim = lastMultret ? lastMultret.reg : A + startArg;
-                for (let r = A + startArg; r < lim; r++) args.push(getReg(r));
-                if (lastMultret) { args.push(lastMultret.expr); lastMultret = null; }
-                else args.push(E.vararg());
-              } else {
-                for (let i = startArg; i < B; i++) args.push(getReg(A + i));
-              }
-
-              const callExpr = isSelf ? E.call(target.obj, args, true, target.method) : E.call(target, args, false, "");
-
-              // Cek apakah CALL ini adalah inisialisasi iterator untuk generic `for` tepat setelahnya
-              const isNextForIn = (pc + 1 < endPc && (code[pc + 1] & 0x3f) === 30 && cfg.tforMap.has(pc + 1) && cfg.tforMap.get(pc + 1).baseReg === A);
-              if (isNextForIn) {
-                regs[A] = callExpr;
-              } else if (op === 37) {
-                stmts.push({ kind: "return", exprs: [callExpr] });
-              } else if (C === 1) {
-                stmts.push({ k
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+  </script>
+</body>
+</html>
