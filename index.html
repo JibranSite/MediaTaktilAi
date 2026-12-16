@@ -2,40 +2,47 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AndroLua+ / Jieshuo Lua 5.3 Decryptor v2 — Multi-Layer Rekursif</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AndroLua+ / Jieshuo Lua 5.3 Decompiler &amp; Decryptor v3</title>
   <style>
     /* =========================================================================
-       Design Tokens — Mode Gelap Developer Modern (Responsif)
+       Design Tokens — Mode Gelap Mobile-First (Android & Desktop)
        ========================================================================= */
     :root {
-      --bg-page: #0b1120;
+      --bg-page: #090d16;
       --bg-surface: #111827;
       --bg-elevated: #1e293b;
-      --bg-code: #060a14;
-      --border: #263348;
-      --border-strong: #3b4c68;
+      --bg-code: #060a12;
+      --border: #243044;
+      --border-strong: #374863;
       --text-primary: #f1f5f9;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --accent-text: #041d2e;
-      --success: #22c55e;
-      --success-bg: rgba(34, 197, 94, 0.14);
-      --warning: #f59e0b;
-      --warning-bg: rgba(245, 158, 11, 0.14);
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --accent-text: #041d24;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --cyan-bg: rgba(6, 182, 212, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
       --danger: #ef4444;
       --danger-bg: rgba(239, 68, 68, 0.14);
-      --info-bg: rgba(56, 189, 248, 0.14);
       --purple: #c084fc;
-      --purple-bg: rgba(192, 132, 252, 0.15);
+      --purple-bg: rgba(192, 132, 252, 0.14);
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+      --shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.55);
       --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --hl-kw: #c084fc;
+      --hl-str: #34d399;
+      --hl-num: #fbbf24;
+      --hl-cmt: #64748b;
+      --hl-api: #38bdf8;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -48,131 +55,128 @@
       font-family: var(--font-sans);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     .container {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1260px;
       margin: 0 auto;
-      padding: 1rem;
+      padding: 0.75rem;
     }
 
-    @media (min-width: 768px) {
-      .container { padding: 1.5rem 2rem 3rem; }
+    @media (min-width: 640px) {
+      .container { padding: 1.25rem 1.5rem 2.5rem; }
     }
 
-    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-      padding-bottom: 1rem;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.85rem;
       border-bottom: 1px solid var(--border);
     }
 
     .brand h1 {
       margin: 0;
-      font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+      font-size: clamp(1.1rem, 3.8vw, 1.55rem);
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--text-primary);
     }
 
     .brand p {
-      margin: 0.25rem 0 0;
-      font-size: 0.88rem;
+      margin: 0.2rem 0 0;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
-    .header-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--cyan-bg);
+      color: var(--accent);
+      white-space: nowrap;
     }
 
-    /* Cards */
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
+
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.2rem;
+      padding: 1rem;
       box-shadow: var(--shadow);
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
     }
+
+    @media (min-width: 640px) { .card { padding: 1.2rem; } }
 
     .card-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.9rem;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
     }
 
-    .card-header h2 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 600;
-    }
+    .card-header h2 { margin: 0; font-size: 1rem; font-weight: 600; }
 
     /* Dropzone */
     .dropzone {
       border: 2px dashed var(--border-strong);
       border-radius: var(--radius-md);
       background: var(--bg-elevated);
-      padding: 1rem;
+      padding: 0.9rem;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.85rem;
+      flex-direction: column;
+      gap: 0.7rem;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .dropzone.dragover {
-      border-color: var(--accent);
-      background: var(--info-bg);
+    @media (min-width: 640px) {
+      .dropzone { flex-direction: row; align-items: center; justify-content: space-between; }
     }
 
-    .file-label {
+    .dropzone.dragover { border-color: var(--accent); background: var(--cyan-bg); }
+
+    .file-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.5rem;
-      min-height: 40px;
-      padding: 0.45rem 0.95rem;
+      min-height: 48px;
+      padding: 0.65rem 1.2rem;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 0.86rem;
-      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.92rem;
+      font-weight: 700;
       cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease;
     }
 
-    .file-label:hover { border-color: var(--accent); }
-    .file-label input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-      width: 100%;
-      height: 100%;
+    .file-btn:hover { background: var(--accent-hover); }
+    .file-btn input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
     }
 
-    .file-meta {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
+    .file-meta { font-size: 0.82rem; color: var(--text-muted); word-break: break-word; }
 
     /* Buttons */
     .btn {
@@ -180,56 +184,30 @@
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      min-height: 40px;
+      min-height: 42px;
       padding: 0.5rem 0.95rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--bg-elevated);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn:hover:not(:disabled) { border-color: var(--accent); }
-    .btn:active:not(:disabled) { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: var(--emerald); border-color: var(--emerald); color: #032217; }
+    .btn-primary:hover:not(:disabled) { background: var(--emerald-hover); border-color: var(--emerald-hover); }
+    .btn-sm { min-height: 36px; padding: 0.35rem 0.72rem; font-size: 0.8rem; }
+    .btn-active { background: var(--cyan-bg); border-color: var(--accent); color: var(--accent); }
 
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
+    .editor-collapse { margin-top: 0.75rem; }
+    .editor-collapse[hidden] { display: none; }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn-success {
-      background: var(--success);
-      border-color: var(--success);
-      color: #052e16;
-    }
-
-    .btn-sm {
-      min-height: 34px;
-      padding: 0.3rem 0.7rem;
-      font-size: 0.8rem;
-    }
-
-    /* Inputs */
-    label.field-label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 0.35rem;
-    }
-
-    textarea, input[type="search"] {
+    textarea, input[type="search"], select {
       width: 100%;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
@@ -238,41 +216,163 @@
       font-family: var(--font-mono);
       font-size: 0.82rem;
       padding: 0.75rem;
-      resize: vertical;
     }
 
-    textarea:focus, input[type="search"]:focus {
-      border-color: var(--accent);
+    select { font-family: var(--font-sans); min-height: 40px; padding: 0.45rem 0.75rem; }
+    textarea { resize: vertical; }
+
+    .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-top: 0.8rem; }
+
+    .status-banner {
+      margin-top: 0.8rem;
+      padding: 0.72rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--cyan-bg);
+      font-size: 0.84rem;
     }
 
-    .action-row {
+    .status-banner.success { border-color: var(--emerald); background: var(--emerald-bg); }
+    .status-banner.error { border-color: var(--danger); background: var(--danger-bg); }
+    .status-banner.warning { border-color: var(--amber); background: var(--amber-bg); }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+
+    /* Tabs */
+    .tablist {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.85rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .tab-btn[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
+    .tab-panel[hidden] { display: none; }
+
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.65rem;
-      margin-top: 0.85rem;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
     }
 
-    /* Status Banner */
-    .status-banner {
-      margin-top: 0.9rem;
-      padding: 0.8rem 1rem;
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 36px;
+      padding: 0.25rem 0.65rem;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--info-bg);
-      color: var(--text-primary);
-      font-size: 0.88rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
     }
 
-    .status-banner.success { border-color: var(--success); background: var(--success-bg); }
-    .status-banner.error { border-color: var(--danger); background: var(--danger-bg); }
-    .status-banner.warning { border-color: var(--warning); background: var(--warning-bg); }
+    .toggle-pill input { accent-color: var(--emerald); width: 15px; height: 15px; margin: 0; cursor: pointer; }
 
-    /* Layer History Cards */
-    .layers-track {
+    /* Code Viewer with Line Numbers */
+    .code-shell {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      max-height: 68vh;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+
+    .code-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .code-table td {
+      padding: 0 0.65rem;
+      border: none;
+      vertical-align: top;
+    }
+
+    .code-table .ln {
+      width: 1%;
+      min-width: 42px;
+      text-align: right;
+      color: #475569;
+      background: #090e19;
+      border-right: 1px solid #1e293b;
+      user-select: none;
+      padding-right: 0.65rem;
+    }
+
+    .code-table .lc {
+      white-space: pre;
+      color: #e2e8f0;
+    }
+
+    .code-shell.wrap-on .code-table .lc {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .code-plain {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.52;
+      overflow: auto;
+      max-height: 62vh;
+      white-space: pre;
+      margin: 0;
+    }
+
+    .hl-kw { color: var(--hl-kw); font-weight: 600; }
+    .hl-str { color: var(--hl-str); }
+    .hl-num { color: var(--hl-num); }
+    .hl-cmt { color: var(--hl-cmt); font-style: italic; }
+    .hl-api { color: var(--hl-api); }
+
+    /* Layers Grid */
+    .layers-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 0.75rem;
+      gap: 0.7rem;
     }
 
     .layer-card {
@@ -285,178 +385,60 @@
       gap: 0.45rem;
     }
 
-    .layer-card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .layer-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .layer-meta {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      line-height: 1.45;
-    }
-
-    /* Badges */
-    .badge {
-      display: inline-block;
-      padding: 0.16rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      background: var(--info-bg);
-      color: var(--accent);
-    }
-
-    .badge-success { background: var(--success-bg); color: var(--success); }
-    .badge-warning { background: var(--warning-bg); color: var(--warning); }
-    .badge-purple { background: var(--purple-bg); color: var(--purple); }
-
-    /* Tabs */
-    .tablist {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.65rem;
-      margin-bottom: 0.95rem;
-    }
-
-    .tab-btn {
-      min-height: 38px;
-      padding: 0.45rem 0.85rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tab-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
-    .tab-btn[aria-selected="true"] {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .tab-panel[hidden] { display: none; }
-
-    .panel-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .code-viewer {
-      background: var(--bg-code);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 1rem;
-      font-family: var(--font-mono);
-      font-size: 0.81rem;
-      line-height: 1.55;
-      overflow-x: auto;
-      max-height: 580px;
-      overflow-y: auto;
-      white-space: pre;
-      margin: 0;
-    }
+    .layer-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .layer-title { font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+    .layer-desc { font-size: 0.78rem; color: var(--text-secondary); }
 
     /* Constants Table */
-    .const-table-wrap {
-      overflow-x: auto;
-      max-height: 520px;
-      overflow-y: auto;
+    .table-wrap {
+      overflow: auto;
+      max-height: 55vh;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-    }
-
-    th, td {
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    table.data-table th, table.data-table td {
       text-align: left;
-      padding: 0.5rem 0.7rem;
+      padding: 0.5rem 0.65rem;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
-
-    th {
-      background: var(--bg-elevated);
-      position: sticky;
-      top: 0;
-      z-index: 1;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    td.mono {
-      font-family: var(--font-mono);
-      word-break: break-all;
-    }
-
-    tr.api-highlight {
-      background: rgba(192, 132, 252, 0.08);
-    }
-
-    /* Command Box */
-    .cmd-box {
-      background: var(--bg-code);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.85rem;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      color: #93c5fd;
-      overflow-x: auto;
-      white-space: pre;
-      margin-top: 0.5rem;
-    }
+    table.data-table th { background: var(--bg-elevated); position: sticky; top: 0; z-index: 1; color: var(--text-secondary); }
+    table.data-table td.mono { font-family: var(--font-mono); word-break: break-all; }
+    tr.hl-row-url { background: rgba(6, 182, 212, 0.08); }
+    tr.hl-row-api { background: rgba(192, 132, 252, 0.08); }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
       background: var(--bg-elevated);
       color: var(--text-primary);
-      border: 1px solid var(--accent);
+      border: 1px solid var(--emerald);
       border-radius: var(--radius-sm);
-      padding: 0.7rem 1rem;
+      padding: 0.65rem 1.05rem;
       box-shadow: var(--shadow);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      z-index: 999;
+      z-index: 1000;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(10px);
       transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
     }
 
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     footer {
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
-      margin-top: 1.75rem;
-      padding-top: 1rem;
+      margin-top: 1.5rem;
+      padding-top: 0.9rem;
       border-top: 1px solid var(--border);
     }
   </style>
@@ -465,116 +447,128 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>AndroLua+ / Jieshuo Lua 5.3 Decryptor v2 — Multi-Layer Rekursif</h1>
-        <p>Pembongkar otomatis payload bersarang (nested) Lua 5.3 hingga lapisan terdalam, 100% lokal di browser.</p>
+        <h1>AndroLua+ / Jieshuo Lua 5.3 Decompiler &amp; Decryptor v3</h1>
+        <p>Mesin dekripsi berlapis 12-iterasi &amp; dekompiler struktural Lua 5.3 (CFG + Liveness + AST) langsung di browser.</p>
       </div>
-      <div class="header-badges">
-        <span class="badge">8 Lapisan + Rekursif (Maks 12x)</span>
-        <span class="badge badge-success">Offline WebCrypto + Deflate</span>
-      </div>
+      <span class="badge badge-emerald">100% Lokal &amp; Offline-Ready</span>
     </header>
 
     <main>
-      <!-- Panel Input -->
-      <section class="card" aria-labelledby="input-heading">
+      <!-- Kartu Input -->
+      <section class="card" aria-labelledby="input-title">
         <div class="card-header">
-          <h2 id="input-heading">1. Input Payload / File Terenkripsi</h2>
-          <span class="file-meta">Mendukung <code>.lua</code>, <code>.luac</code> mentah, <code>=...</code>, <code>loadstring</code>, <code>\61...</code>, &amp; AES-256-CBC</span>
+          <h2 id="input-title">1. Input File atau Kode Skrip</h2>
+          <div class="toolbar-group">
+            <button type="button" id="sampleBtn" class="btn btn-sm">Uji Contoh Bawaan</button>
+            <button type="button" id="toggleEditorBtn" class="btn btn-sm">Tempel Kode</button>
+          </div>
         </div>
 
         <div id="dropzone" class="dropzone">
-          <label class="file-label" for="fileInput">
-            <span>Pilih / Seret File (.lua / .luac)</span>
+          <label class="file-btn" for="fileInput">
+            <span>Pilih File (.lua / .luac)</span>
             <input type="file" id="fileInput" accept=".lua,.luac,.txt,*/*" />
           </label>
-          <span id="fileMeta" class="file-meta">Payload Lapisan 2 bawaan siap didekripsi otomatis.</span>
+          <span id="fileMeta" class="file-meta">Pilih file dari HP Android/PC atau seret ke sini. Mendukung .luac biner langsung maupun .lua terenkripsi.</span>
         </div>
 
-        <label class="field-label" for="luaInput">Konten Skrip / Payload:</label>
-        <textarea id="luaInput" rows="5" spellcheck="false" placeholder="Tempel payload =IBRlyM5..., loadstring(...), atau seret file .lua/.luac ke atas..."></textarea>
+        <div id="editorCollapse" class="editor-collapse" hidden>
+          <textarea id="luaInput" rows="5" spellcheck="false" placeholder="Tempel isi main.lua (=..., loadstring(...), AES wrapper, \61...) di sini..."></textarea>
+        </div>
 
         <div class="action-row">
-          <button type="button" id="decryptBtn" class="btn btn-primary">Dekripsi Otomatis</button>
-          <button type="button" id="loadDefaultBtn" class="btn">Muat Payload Lapisan 2</button>
-          <button type="button" id="clearBtn" class="btn">Bersihkan</button>
+          <button type="button" id="runBtn" class="btn btn-primary">Dekripsi &amp; Dekompilasi</button>
+          <button type="button" id="clearBtn" class="btn">Hapus</button>
         </div>
 
         <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
-          Memuat aplikasi...
+          Memuat contoh bawaan Jieshuo untuk pengujian langsung...
         </div>
       </section>
 
-      <!-- Pelacak Pipeline Lapisan -->
-      <section class="card" aria-labelledby="layers-heading">
+      <!-- Kartu Hasil -->
+      <section class="card" aria-labelledby="result-title">
         <div class="card-header">
-          <h2 id="layers-heading">2. Pelacak Pipeline Lapisan (Layer History)</h2>
-          <span id="layerSummaryBadge" class="badge">0 Lapisan</span>
-        </div>
-        <div id="layersTrack" class="layers-track">
-          <div class="file-meta">Belum ada lapisan yang diproses.</div>
-        </div>
-      </section>
-
-      <!-- Tab Output Utama -->
-      <section class="card" aria-labelledby="output-heading">
-        <div class="card-header">
-          <h2 id="output-heading">3. Hasil Dekripsi &amp; Dekompilasi Lapisan Terdalam</h2>
-          <span id="sourceQualityBadge" class="badge">Menunggu proses...</span>
-        </div>
-
-        <div class="tablist" role="tablist" aria-label="Tab hasil analisis">
-          <button type="button" class="tab-btn" role="tab" id="tab-lua" aria-selected="true" aria-controls="panel-lua">
-            Kode Sumber Lua
-          </button>
-          <button type="button" class="tab-btn" role="tab" id="tab-disasm" aria-selected="false" aria-controls="panel-disasm">
-            Disassembly Lua 5.3
-          </button>
-          <button type="button" class="tab-btn" role="tab" id="tab-strings" aria-selected="false" aria-controls="panel-strings">
-            Konstanta &amp; String
-          </button>
-          <button type="button" class="tab-btn" role="tab" id="tab-luac" aria-selected="false" aria-controls="panel-luac">
-            Bytecode .luac &amp; unluac
-          </button>
-          <button type="button" class="tab-btn" role="tab" id="tab-multiret" aria-selected="false" aria-controls="panel-multiret">
-            Alat Collapse MULTRET
-          </button>
-        </div>
-
-        <!-- Tab 1: Kode Sumber Lua -->
-        <div id="panel-lua" class="tab-panel" role="tabpanel" aria-labelledby="tab-lua">
-          <div class="panel-toolbar">
-            <span id="luaInfoLabel" class="file-meta">Hasil dekompilasi / ekstraksi lapisan terdalam.</span>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <button type="button" id="copyLuaBtn" class="btn btn-sm" disabled>Salin Kode</button>
-              <button type="button" id="downloadLuaBtn" class="btn btn-success btn-sm" disabled>Unduh decrypted.lua</button>
-            </div>
+          <h2 id="result-title">2. Hasil Dekompilasi &amp; Analisis</h2>
+          <div class="toolbar-group">
+            <button type="button" id="copyLuaBtn" class="btn btn-sm" disabled>Salin Kode</button>
+            <button type="button" id="downloadLuaBtn" class="btn btn-primary btn-sm" disabled>Unduh .lua</button>
+            <label class="toggle-pill">
+              <input type="checkbox" id="smartNameToggle" checked />
+              <span>Nama Cerdas</span>
+            </label>
           </div>
-          <pre id="luaOutput" class="code-viewer">-- Hasil kode sumber Lua akan muncul di sini.</pre>
         </div>
 
-        <!-- Tab 2: Disassembly Lua 5.3 -->
+        <!-- Bilah Status Ringkas -->
+        <div class="stats-bar" id="statsBar">
+          <span class="badge" id="badgeLayers">Lapisan: 0</span>
+          <span class="badge" id="badgeFuncs">Fungsi: 0</span>
+          <span class="badge" id="badgeSize">Bytecode: 0 B</span>
+          <span class="badge" id="badgeSyntax">Menunggu input</span>
+        </div>
+
+        <!-- 5 Tab -->
+        <div class="tablist" role="tablist" aria-label="Tab hasil dekompilasi">
+          <button type="button" class="tab-btn" role="tab" id="tab-lua" aria-selected="true" aria-controls="panel-lua">Hasil Dekompilasi (.lua)</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-layers" aria-selected="false" aria-controls="panel-layers">Lapisan Dekripsi</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-disasm" aria-selected="false" aria-controls="panel-disasm">Disassembly</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-const" aria-selected="false" aria-controls="panel-const">Konstanta &amp; String</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-hex" aria-selected="false" aria-controls="panel-hex">Bytecode (.luac) &amp; Hex</button>
+        </div>
+
+        <!-- Tab 1: Hasil Dekompilasi -->
+        <div id="panel-lua" class="tab-panel" role="tabpanel" aria-labelledby="tab-lua">
+          <div class="toolbar">
+            <span class="file-meta" id="luaLineMeta">0 baris kode Lua 5.3</span>
+            <label class="toggle-pill">
+              <input type="checkbox" id="wrapToggle" checked />
+              <span>Wrap Teks</span>
+            </label>
+          </div>
+          <div id="luaShell" class="code-shell wrap-on">
+            <table class="code-table" id="luaCodeTable">
+              <tbody><tr><td class="ln">1</td><td class="lc"><span class="hl-cmt">-- Pilih file .lua / .luac atau klik "Uji Contoh Bawaan".</span></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Lapisan Dekripsi -->
+        <div id="panel-layers" class="tab-panel" role="tabpanel" aria-labelledby="tab-layers" hidden>
+          <div id="layersGrid" class="layers-grid">
+            <div class="file-meta">Belum ada lapisan yang diproses.</div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Disassembly -->
         <div id="panel-disasm" class="tab-panel" role="tabpanel" aria-labelledby="tab-disasm" hidden>
-          <div class="panel-toolbar">
-            <span class="file-meta">Disassembly 47 opcode Lua 5.3 lengkap dengan komentar konstanta, upvalue, target jump, &amp; penanda NOP.</span>
+          <div class="toolbar">
+            <select id="funcSelect" aria-label="Pilih fungsi untuk disassembly" style="max-width:360px;">
+              <option value="all">Semua Fungsi</option>
+            </select>
             <button type="button" id="copyDisasmBtn" class="btn btn-sm" disabled>Salin Disassembly</button>
           </div>
-          <pre id="disasmOutput" class="code-viewer">; Disassembly bytecode Lua 5.3 akan muncul di sini.</pre>
+          <pre id="disasmOutput" class="code-plain">; Disassembly 47 opcode Lua 5.3 akan tampil di sini.</pre>
         </div>
 
-        <!-- Tab 3: Konstanta & String -->
-        <div id="panel-strings" class="tab-panel" role="tabpanel" aria-labelledby="tab-strings" hidden>
-          <div class="panel-toolbar">
-            <input type="search" id="constSearch" style="max-width:420px;" placeholder="Filter string, API (service, luajava, http, import)..." aria-label="Cari konstanta dan string" />
-            <span id="constStatsLabel" class="file-meta">0 item</span>
+        <!-- Tab 4: Konstanta & String -->
+        <div id="panel-const" class="tab-panel" role="tabpanel" aria-labelledby="tab-const" hidden>
+          <div class="toolbar">
+            <input type="search" id="constSearch" placeholder="Cari konstanta, URL, atau API..." style="max-width:320px;" aria-label="Cari konstanta" />
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-sm btn-active" data-filter="all">Semua</button>
+              <button type="button" class="btn btn-sm" data-filter="url">URL / Endpoint</button>
+              <button type="button" class="btn btn-sm" data-filter="api">API Android / Jieshuo</button>
+            </div>
           </div>
-          <div class="const-table-wrap">
-            <table>
+          <div class="table-wrap">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th style="width:55px;">#</th>
-                  <th style="width:110px;">Kategori</th>
-                  <th style="width:110px;">Fungsi</th>
-                  <th>Nilai (Sorotan Otomatis API Jieshuo / Android / URL)</th>
+                  <th style="width:46px;">#</th>
+                  <th style="width:92px;">Tipe</th>
+                  <th style="width:92px;">Fungsi</th>
+                  <th>Nilai</th>
                 </tr>
               </thead>
               <tbody id="constTableBody">
@@ -584,42 +578,19 @@
           </div>
         </div>
 
-        <!-- Tab 4: Bytecode .luac & unluac -->
-        <div id="panel-luac" class="tab-panel" role="tabpanel" aria-labelledby="tab-luac" hidden>
-          <div class="panel-toolbar">
-            <span id="luacMetaLabel" class="file-meta">Bytecode Lua 5.3 bersih lapisan terdalam.</span>
-            <button type="button" id="downloadCleanLuacBtn" class="btn btn-success btn-sm" disabled>Unduh decrypted_clean.luac</button>
+        <!-- Tab 5: Bytecode & Hex -->
+        <div id="panel-hex" class="tab-panel" role="tabpanel" aria-labelledby="tab-hex" hidden>
+          <div class="toolbar">
+            <span class="file-meta" id="hexMeta">Pratinjau 2 KB pertama dari bytecode .luac bersih.</span>
+            <button type="button" id="downloadLuacBtn" class="btn btn-primary btn-sm" disabled>Unduh .luac Bersih</button>
           </div>
-          <label class="field-label">Pratinjau Hex Dump (512 byte pertama):</label>
-          <pre id="hexDumpOutput" class="code-viewer" style="max-height:280px;">-- Hex dump akan muncul di sini.</pre>
-
-          <div style="margin-top:1rem;">
-            <div class="panel-toolbar" style="margin-bottom:0.3rem;">
-              <label class="field-label" style="margin:0;">Perintah Siap Salin untuk Dekompilasi Penuh via <code>unluac-1.3.0.jar</code> + Verifikasi <code>luac5.3</code>:</label>
-              <button type="button" id="copyUnluacCmdBtn" class="btn btn-sm">Salin Perintah</button>
-            </div>
-            <div id="unluacCmdBox" class="cmd-box">java -jar unluac-1.3.0.jar decrypted_clean.luac &gt; decompiled.lua
-luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
-          </div>
-        </div>
-
-        <!-- Tab 5: Alat Collapse MULTRET -->
-        <div id="panel-multiret" class="tab-panel" role="tabpanel" aria-labelledby="tab-multiret" hidden>
-          <p class="file-meta" style="margin-top:0;">
-            Tempel hasil dekompilasi <code>unluac</code> yang memiliki rantai register <code>MULTRET</code> panjang (5+ variabel <code>L0_1, L1_1, ...</code> berurutan) untuk menghindari galat <em>function or expression needs too many registers</em> saat diverifikasi dengan <code>luac5.3 -p</code>.
-          </p>
-          <label class="field-label" for="multiretInput">Kode Lua dari unluac:</label>
-          <textarea id="multiretInput" rows="8" spellcheck="false" placeholder="Tempel kode hasil unluac di sini..."></textarea>
-          <div class="action-row">
-            <button type="button" id="collapseBtn" class="btn btn-primary btn-sm">Ringkas Rantai MULTRET</button>
-            <button type="button" id="copyMultiretBtn" class="btn btn-sm">Salin Hasil</button>
-          </div>
+          <pre id="hexOutput" class="code-plain">Belum ada bytecode .luac.</pre>
         </div>
       </section>
     </main>
 
     <footer>
-      AndroLua+ / Jieshuo Lua 5.3 Decryptor v2 • Pemrosesan rekursif 100% di sisi klien (browser).
+      AndroLua+ / Jieshuo Lua 5.3 Decompiler &amp; Decryptor v3 • Pure HTML/CSS/JS tanpa dependensi eksternal.
     </footer>
   </div>
 
@@ -630,72 +601,65 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
       "use strict";
 
       /* =========================================================================
-         1. Payload Bawaan Lapisan ke-2 (Utuh & Persis)
+         0. CONTOH PAYLOAD BAWAAN (AndroLua+ Jieshuo Asli)
          ========================================================================= */
-      const DEFAULT_PAYLOAD = "=IBRlyM5U1ScREZEUOvH39pw1wf4qc6hUU0lAfY2d18CbZ965cfcfIpyg6lorGDXzOWCh31DegDWsqWMx2nNFTuuNkafyLvMww301QazoWzGHg04Eh4YGLhGLsg3IAAgv41g+Qp0IApFcvassM7XZoJR5nYLevOjJvt71Bp0x+fA779ZnJwvud7PEcbXMfZHfKN4yd9Zyv8Ai48sjeIlf2cpp7Niz0ujeMnfRqdp6vriquw6aNVoszf2x/U2x/l/jBDb16Z3d++ngCJvVqBn+bY/d0s872WAtrGsTE/gLApkRJmXRNV4lfJ2sHWhpJXzduACNZdsG02ftfDo+bOXueuReb6F32AdGkJqPtbro4dd6MHH75GpGOJBqX2MhG6tzd8ZrhTjNXS4Spd56rNB4H7GLzmRXvXfpDvI+Lu6aAof4Fv3w2VKVYBSwvBJddet1vRo6E9meimD9+jsKOHFg66LUGqSVjyGOHhUFFdKUcBr7wCXYVaLARlY9h+CnRF2QYVk4nOE1dX1Xwb/JuhxE5jUUm13j3FJQYLr5ILMlN8Q7XVCiasfRXzvch53bnrnw0M53MvCpoux/t741f65a7GyuPKdjIyQU3cdYN7zwpnmyHBkHefzTPsHWVqBJJjVcWLU63NnQ7i4tpKLmkcRXRpinGvF8T+f1A3RPTPy+k0t5p9fkULHHK3v69rlqyLrEU3tXtRu4ezR+6FPIKvySHA8sPCwR+uIEJRiPLaxmZM05eLXWsoVDk2cewOq6mM/qWJ5qiDTa0FP7p03ycs6zT0rjVGzGfe1D+A4X/7+/TEwjCpKlvkhFAME2bjjn/DkE2ZNxdTBkitROvep9MLG5s7VWhDKEAy5M/1Arhkjsn3hJLvTDc0Bv/qmSxgEdiSRw0fgElwQiNsFkSXewE5xKGRCLgAMdydB2F55q16UzXJ19rHF8Ls7/s6CLYRq0EPqnmDQ3gZuQRCS2WNgfkvdwzcMUPdIHhk6U2bWDueJYt0qQvzav7aKMFJHLWjkmatIOEWzFMkyc9e49dJS++v43iUBuNvRBUKixW6cxIrCftJmEebJPPq/HfsWxcYjG4buxIFhKOVJ8j8IMBJm9cd1GlBQ2qJi388PTpPs2hoKZRdmLHuzz+c3xqKYYdw3VsQIl2FXeo5KMSINa2BcvbZTO9utFw8Yt5+irk1oPnY398Cf+hXY/kXVtkOGRtMyuRhD710CbD75OZhHv9EGM0yRq9LKIh+UtNMM0iIxAu2hPbYvR+/xGqgaaEFcZhYJm/SBGoixpdUQM293iF5aoEdhnhMsx3hJnxTqOyXpSJXvI30/8NZnExsN/2S569pItggNS3gn7fQ7EFSC9iGjA/J9/cNmI6KVXfxjM+i9//5Zc52Xs0ozGYXzNP3WnBVVXhUa9028y2F1d/G77oPcwvyae96rmtwENvmWs1jeMGyR/ummFaemJDHtl4jMm4pWwIhhDebWhKXIJvLtTGhFK3d/igJefXhdOYJoCCLSWV3c7bisKmkGk+nONfSgRd/mP41lA+a1Z+zIoGzf+eJmvWrZhTFI7VHTQtPNi6oSA8kmdmhbPzk89LJzoWC044Bk3qb3mniw/DO6sH2Fh2ZA10RkkCqwsBSpjjtbI5BsC7vjTIWwkowguNVBrw+uErx11ZijlA0smQAxlvy62lx7oTv8N+fXLmt6WCVAdGidnEkaZwK1/jfUmYjLKdT7tFw7S0smBwhVLhEkFM7jLa7Fy9D2ON9A9pXY2y4DLJklBtZNms6kmZURpvY6XJ7uvz1iYmRiTCDV6zY72THfv6lS4phPqVzDGJaIsl1cJafi+6+pijbT2l1SKtLWki37RVb4LuCBLKUAm5zM6U1WOFfbBceQMV7Xj78KEWZF2H6gHj2qQcyl/PhnlKVOEjqPbvuVBrRcRpngKHeP9EZu36TeZt/3qj8CU2eXWDaRx0hFF4JGagBfDX39lfUz95uoWTqcENUsHN7XBJr5QC65FDbh4BHuiJrUME6NmJ/QmsvyjrgqB0abIfqBGVoHTMiAjY5vLKClCZJmtlOhP05Olo3YgEIO4tB3PzMfytiHR71Q2I+JSLw2+sRMumakosfosrPcMyiRYyjk7PePlbutummN+VLl8zFf2szjtT2Uo1F1psY4iN2DsjSK+HdlZCPH6ywZ1dSLL73x03Y66FwRyUOi9wM8OfWKL/yib2Hb87DtPfhBrSyAhv6zG6KHDcFhgV/M3dmZ9mXhcWlh+yAxUWu62+HrehCwjB690AwSUkj9HRmk0YYmMcZB1NxDGKIRUWf9EtdJMQ0sbmCm1ebbBS/OjXyO9hBm6mLEAVHKDQPv9yCw0d1xwTKJOph9r7/SVzFjkyiKDVWRQdL2P0BAoy/sa03wwPTC093Mprx89TOpcTJWIKDPksYenmRjwQdKvPhIS6ghGK0atRknJvngO9JAses122muFhzFFQDh4tCUSqftvnqTPeE2p8QYDvSRqNna/m3BgyW4gxH01bJNSNYD+hPbnnC5EaQLB8K0SHj63g8JE1VWHnQ+hdpZAMiKbeZq52vE6+BZiSzENayNj2ArUMvIDvUXj7mq6XUUUymq4dYcsmMpEMbOLU8a7lxgp79Uh9RRMdE6l0f5gsvqFOCXLMyzfz+QXH68Kgvp+EkuR2ne+JIvw0qDF/Gz86WXCaXe9GmXn1oqreMNgv+EKoWli9D4Iw1IPDoSLm3d0y7q6GrXXltzzlYMPRrhi2oo7cJRlbuHVsIymDRNeIK5tuGxJPaPd15nsc4qc9pKvoGD8LWMZC1/uirq+FGTQPZuYGLRrT6Q1EqGW9iMVRa/CjwcVpjOMWzpYimPODgGwZ451ptFTtBktCBFDbV0VdI/lKgJyCHACXMEXpE/DHv/XdoID++QSycI2cUbEbnrEADtr4qQMHgjSNLzlhmKHJ4CzYHC769BB/X9zDmn2E2xaktAuLqvojd7hVrENx6+qlg+e/yjPC6ek62eq/vQ1tmV2GUXrhtgl7gmPH859n/BFWT/+v2R7x/MQrXpg1ItBFXzUZhJY0J04iLEGKLRVeHD4/RwyO0fZceFovDrDWQJCkLmL5tud9B4RFWvqZGZ0IDRIDufgOT+k2N5i07teeQE2Zs8o76invg8d4YnOx7GMZrkuy11VHcf6JoQzCv8ilxjdyPrARNkTF7BahuH+BxWUk245OMTgK+0DGVL4LGO+lmGourrUBLUD5KuzS+vDIYbTy0Wwfuoyz98OlB7B8cUmHo+6qcKWf2ZMY7sC27cPTtcddU6VHr3zIAFkW1FufpRLRl0yPzBbJZweSxfIAsGMQPO4zVd88JevZgrZbOOhE5tIrKCgnFu9y2n1i6vuqBXP4SqLCkC76W/68CZCgKwAArJRHZYyQ09Dcn+cjkqkp5aqAXYf1x/iuO9PRoI7BiWiiA7l52vDEXGZTHi7B5Ft6yjqCmgnyvd1k08H7Bp6KylnCCkGS/MIVCKlmyKH+PllyxYWmIRMgK2LM7Up62OkZUrKsFriYmAqaSnsABUwrmVDkT72xY/guq2AJJ4S430GHy+nRwWF7EE8meOvDsiu2YKi1BocwoSEiJu17ra+4UnSG98M7goCsa2hWCo3alpf4VIkHgqYWnOhgncv4hvfQq4mjuSmO0hZ6LlRkvrg9lYwH0rjbA3mOM83z+rV1aY4EGnrDsN558azFtPOSu36bBc9rizagmqqy0GeNoxGx7L2NblXwajb/GCyR8c4wJRrvaSGWepqFtbDmty+ugR0ahoSipT7rUkzYvXvx3hbornm+CNg/trWFV/krw8Ff11K09vXH/VZfDixxvf49hEZjdChNaWbIcG2OuiH4Xav7sj7TNzc+LGy276Fw4uXyYMoJslxRn6JV5a1EvuINkB5ol0CcjVPk5lXKh6jy3n5oyBN5F2azgtvbIfoP/9kJdb7eHQrs/g8j5PwGvNvMDqFEb13JFZQhJJl8uUY1JGavPHfPCze6gdeALzAmDpimScPfmMkfNTEMkUc3G1Jv2YVa18eL60E0nzTEARE/tWkd9/rAHPh+HhcvMcmyZj2uAO5pKvABJcZqNu8NtA4DOZsRslTLDKwcSeREAvC4F5uwS9vLihYgokSUHsHPE5K8q8h1TdiJ6MwRmOVJ0+wMAH64M/Bt78YKgMXTFJJ6yADBp6BIL11pC8s8vFZmG1H59ElJoXhX2CdY7YEVk8PN7U3bleuH5P9p0FGiOZJ1Rti9nLv926nIxQtOXml8vV6/BUxb83EGJG4MfNcYEfTCFdFLjAeFVwTLdGoucM2g/DxjwYuZ1Ac8bN0GGIHeYUMB5e2dW+00hnmYjDM1/Hi5S2gDjyiGutGdRl44S6y9LzEwqvg0QEEQ+tdz4NHj4HiiyGNzEIZvC4sI7od8dHQO+RAkL3HN/h218f+M1xFo9cXtbc81jJtjyPQMotYVX8Hma/fuizS+xyq+bWAiZcjCbOH3PSnCLIUjF7SYXEfpJUD4EJSShISI+NbwbslD2tOtr4edmaq0+5xWoWJms5EY1h1lKrcbKkkyzCzcdUQGK48jPRYl0xoBQLfkQKQ/wQg6rL+R79Vr0sVjphcVt+nJb86SkHifhBTCb+VUD9y2H0JUOvdJxH3HysqO4o2YheaXpufs3ZMBhp+jD+nxcjNjW+zDcr431bwBtdetuWJJSZ51ow81vayIOJMLRN2ksUnTdEWkKOsyUvdSELQQ9R8SWz0fktwXZIivBppHkqdtT45PWGlR5LSoedGLcCtGIXPsH5haN0W2gPX2kMKwPbV/W5gcJ1YsS1ces0OaU9BPh2kV8IbSL6H9iWczBcASpj4OZ52Sda1ifM6LqNVC3+qjbU+oEZh0tk64zUZYBzFBtzvsCVhzj0gRFwlEnoNSwjE/vyYAGP7ZICZ9vcsFxJolBdai2ySeSZo1ijptHrvq8H34QY5TJsTpK6Y9T7ieG5NyzHO6dVsHRl3WB2I3w1eAFM04Ny6JIdxMOOz/wrz9t/z3zfKw8E4+8b07vsPJfS8VeAEf2/6VLIV7EDYQ+fMBGJMY/sQ+RjPw2NoZuejQMA29MjkoMJZJJDCpsPBii/saSB2oN0aj11L9I03iGRAWKZjxh7GoGdALTeaCMc0QKqV0bzsCDk5Kc9Kw/+4IZlYYoYqY91/IN+wQgv71ztZaWbfz6pp1z55g0OOtdZU8UMmypF224KP3IAyr4UpsYt+gYkbOMFgv2SIkY8ch9xME2ExMD+eW0G89buk8aVDd2+3IEQW7txw2R3f1Cvup5p19rWTZiTDZ67n+ZYbhk0BKaHk4XrlfIF87F1aIgIs7+17cgw18nE+G2lVJ+JkVCLp6RBnTJo8n7z7JLqjLFjYjpc84sDgte47Zq3YVBTQh2PPuPNdPn3UhRh1URCRhpQhYL6BW3HV5BHmVFKoZkCZf3D/vqDg1XeNq5xetFSwklgTYpXHwoOmO05dSndKma4zu6jqVivGZrxlxUQVj3A17HYzXX6hHW93MlEQiV3pZKw2lsoSIHCgXB3KxnGsT0mV2zL6Psd01YApLA/OoniF8jmXR/hFoelLdIKrRrn0YqOCR7hnKS8cJhnBbI9CXoPVB8yLBSt9aoS1kJ5fTWjBkFZaXM8/9AGqHWVjwfSXpN7yyPrrGisrjgcKeEH09glExhuinvfDtM2elM3+RqK10ANpJKKWp40OS4ZG8eKVUKvi8sFdZbiGAjNlUZ94JKVhxLG/jHAUNwUmad47sbTgZRU9Da35fdjOKt+o41iqcBqhwfd+fvPIGEy/UhpcS1sJw2MUIPHH8NirSELZoa+fa+rLRbm9jsb67HooRCF8/Ti0TiEcnb523bboVR0djnjSJ4fYUEveJ+JFm2frNonTcMoq79MHWd79YDyxSSFKvG8VEFMvFPRVvDWuFf27p9Tfc+tTP5lBYV5+NZO356IOcxPgOVCwAEFNTGFpLwGlqjXb0BoCXulhkUsZ0PF+TpqcfciYlCbGmVDwOFKDCr5rP8UIxWB+6cdEnSrLvOfmd4RcxUE0DLxIzhSaxd/SYd30ZWFG86eMdb3hq3FVU9h2lpF6/U83UIwL6Wo80yDrJF8zAPcj+OenYJughvLV9j5NYFZLzq4VmvBE9niP/cjrZoUagK04a0yEPJ9OMGqjPm+8KlsXabDCBS0VmdgzEKDEd+Edt+bMWJLqOL6KOliTHbbEJO6gT7Nxy1ZcBXpsnDshSIfHCNyRlmdwKueLnSmNWOJubeKgMP8ztRQoNCuHnSxYLE7/zSAwgXZfqPp/+79IxfBJaxvH81fOzLLWt0tsP3lm+mpD6MzXU8gyA/FegdLktIgwo/cv5ykQCs3bh8am+YiG2cuVrEd4gNEPJ5twsSsxKgFlMmyvGo4QAHgrTjnzEXXEDUjIumYxjEPi7SVaZfnVGlbVGZdbbK2IFBiI41k47mo6VzwNcJ8Dw57qHjc0U1wNw4Ex5qu4gbfikCYtabTVtiMgnTVY1IYeHMV+ed/Ai1CWP09XSKcvq9bZs1DwJplhzjD8zAJq4ExIkQ2E8OkO1vj98KODIPBKVMT0XCd1pQaGmjr4GbQA3w21/EnC2OlRGxvXZNVtJDDGjAbva3oO4hU5nqjqysCmp9+mhJNPZORlD+kgu3FLf6ySxMfSdT4e1HyjL48fc2ThNQD/+fqrOh5Drh8DplLds7WaJyx/9wG8VNwpDGTcMx8sMj6pDrmRVeu3WMD/unNnjXjx7VhlJ8JhlfGBqsLkCbS4JLKaF9L3YqaTmmUPPraoizIDzvnn7IUtpovxswSex1av5MhnNM8+3H+jwaxx2hfpxnXTNrl24DMjkpDp+LOHbUGkhJ3DCZsZBpG++Ms7lXYQsz/SAcz+VusjMOJioG9GiSVdDmWXIG69kmPym/z9ij5ucDNabJLO+9mmliAKUVLUyPpISZ2VSKSvBUpWMXIAsdMfT4age01A7jB4Hw02bFWMwNQrdpgRXUq0gOqWyT0iRDp2DrKcvJugRYVhSCLY98tOdbfzfwLmA423GQxkVnJF8WVAhyLmUihIWcjYoKcqOdp9zOp29Zt7axLcyZSYV85rvo2dP9b005Tn5RJgPRUNi6ypFYknUec/gCbN1odUTINAZLi9Eh1NMqS2eBFc/3NftRkSqeyfNMZkSwstP99KurVBtxUbAUTBd6PgLfjuOxKHEndUuE/SI82v7AvL0ZtGnngeqFOje2porv09XSFM1KE/28mPIsaMoD/+Ag28MpFHkcO9CePxVCvyTZQ5oNJrFzsm2fq2Pnhd9ZsfzO21FIQj7J/yxQRp57ZSJn4VwH6D7NPw/Dtp8hTdbNQAzQlNwtPnmDGmcN4aD7gcB71bUW98mZ/AwfP6wMYTG5WuLfBinwode9UHFSQzOgLqHyIRQ13RQt5b4xPopKjVw2TfrdfMLERb654HsrIkmr6LhnFGYPOIO5idncxu7s8NNk3PYLag3xmYZT4HwH6xfGSWcbhfFvAAQNZrAb7/Wr5B/HfP94vssrTUm11tsBfhagxuKIlPYX9i4So39JlGK7GoqE0ooVJtnzKcopPWGN3D+chEw7IJbXx09/K30JowJEFSuym7TS7PaV6yoE6EX3vzOYtNxlcarwPUFz0XZE8MbErzcbk2OzmZMkig/jCA2FV+Z7XtitVPSdJDsReLR6zgN3vHwi5N2+KY0PP2Vy4ZT2QRZS+E72L7Lyua/Dxe6H/g7RG1ADO6OxHLSvs2aDa39KXHF6ulhSxITjvYCECNxzL+K2w7xxvZBIynhbQe2Pu8vh505jqTSEKe1svRVWCIJq4U+n5oDnDb2XODMCig+VhbwRsJA5MRoi9YwcWXxUb6N2BiQMrCmKvXE5t8spH43/ESiJ5P1F8WKGqCB/bO3cMPAI4YsJkJ86M8ZiGKqaI0vxiINi5hjViUG3Hds8FBzytG29mMQRCquCqtmFcHuo6fhXJuVJGd938Ej9hicc/Mpx6EpHQLNvmOApWMuR2aI0rFF6S0wNzBZOAzJBqj1+1PJnGccCLLZyMpRTaOj2bJCrakmO3GZ9+c4ZpTxg2OQ9EUoBDKBbuORtXJETKyGP/gDtcUt2l9s3DPAP3/a5hWofo8uqdR0TFDmqEIZScGcKWTnwaTknKTvBKbdwtliKmXh2STbCOiAKEBqw7dTfhYopfn/tFsaEfUhX/5VCMncLpNj/Yk7SpkeJKTOxH5bdqm3n92QksgjAJ02JzWQaGEYNjKLz4YYSFR3vSr6ZNZdBuzpBiaSwCZw9jMrctXH5mohxFX2Ssk/9iovxVaupK";
+      const SAMPLE_PAYLOAD = "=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";
 
       /* =========================================================================
-         State Aplikasi
+         1. STATE & UTILITAS DASAR
          ========================================================================= */
       const state = {
-        rawLatin1Input: null,
-        fileName: "decrypted",
-        layerHistory: [],
-        finalLuacBytes: null,
-        finalLuaText: "",
-        finalDisasm: "",
-        allConstants: []
+        rawBytes: null,
+        baseName: "decompiled",
+        layers: [],
+        parsedLuac: null,
+        plainLuaFromLayer: null,
+        decompiledLua: "",
+        allProtos: [],
+        constFilter: "all"
       };
 
-      /* =========================================================================
-         Utilitas Konversi Byte, Latin-1, UTF-8, Base64, Hex, Clipboard & Unduh
-         ========================================================================= */
+      const utf8Dec = new TextDecoder("utf-8", { fatal: false });
+      const LUA_KEYWORDS = new Set([
+        "and","break","do","else","elseif","end","false","for","function","goto",
+        "if","in","local","nil","not","or","repeat","return","then","true","until","while"
+      ]);
+
       function bytesToLatin1(bytes) {
         let out = "";
-        const chunk = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunk) {
-          out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
         }
         return out;
       }
 
       function latin1ToBytes(str) {
         const out = new Uint8Array(str.length);
-        for (let i = 0; i < str.length; i++) {
-          out[i] = str.charCodeAt(i) & 0xff;
-        }
+        for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
         return out;
       }
 
-      const utf8Decoder = new TextDecoder("utf-8", { fatal: false });
-      function bytesToUtf8(bytes) {
-        return utf8Decoder.decode(bytes);
-      }
+      function bytesToUtf8(bytes) { return utf8Dec.decode(bytes); }
 
       function base64ToBytes(b64) {
-        const cleaned = b64.replace(/\s+/g, "");
-        const padLen = (4 - (cleaned.length % 4)) % 4;
-        const padded = cleaned + "=".repeat(padLen);
-        const bin = atob(padded);
+        const clean = b64.replace(/\s+/g, "");
+        const pad = (4 - (clean.length % 4)) % 4;
+        const bin = atob(clean + "=".repeat(pad));
         const out = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) {
-          out[i] = bin.charCodeAt(i);
-        }
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
         return out;
       }
 
-      function hexToBytes(hexStr) {
-        const clean = hexStr.trim();
-        if (clean.length % 2 !== 0) throw new Error("Panjang string hex tidak genap.");
+      function hexToBytes(hex) {
+        const clean = hex.trim();
+        if (clean.length % 2 !== 0) throw new Error("Hex tidak valid.");
         const out = new Uint8Array(clean.length / 2);
-        for (let i = 0; i < out.length; i++) {
-          out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
-        }
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
         return out;
       }
 
       function isHexBytes(bytes) {
-        if (!bytes || bytes.length === 0) return false;
+        if (!bytes || !bytes.length) return false;
         for (let i = 0; i < bytes.length; i++) {
           const c = bytes[i];
           if (!((c >= 48 && c <= 57) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102))) return false;
@@ -703,52 +667,27 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
         return true;
       }
 
-      function escapeLuaString(str) {
+      function isValidIdent(s) {
+        return typeof s === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(s) && !LUA_KEYWORDS.has(s);
+      }
+
+      function escapeLuaStr(str) {
         let out = '"';
         for (let i = 0; i < str.length; i++) {
-          const ch = str[i];
-          const code = str.charCodeAt(i);
+          const ch = str[i], c = str.charCodeAt(i);
           if (ch === "\\") out += "\\\\";
           else if (ch === '"') out += '\\"';
           else if (ch === "\n") out += "\\n";
           else if (ch === "\r") out += "\\r";
           else if (ch === "\t") out += "\\t";
-          else if (code < 32 || code === 127) out += "\\" + code;
+          else if (c < 32 || c === 127) out += "\\" + c;
           else out += ch;
         }
         return out + '"';
       }
 
-      function isValidLuaIdent(str) {
-        return /^[A-Za-z_][A-Za-z0-9_]*$/.test(str) && ![
-          "and","break","do","else","elseif","end","false","for","function","goto",
-          "if","in","local","nil","not","or","repeat","return","then","true","until","while"
-        ].includes(str);
-      }
-
-      function buildHexDump(bytes, limit = 512) {
-        const len = Math.min(bytes.length, limit);
-        const lines = [];
-        for (let off = 0; off < len; off += 16) {
-          const hexParts = [];
-          let ascii = "";
-          for (let i = 0; i < 16; i++) {
-            if (off + i < len) {
-              const b = bytes[off + i];
-              hexParts.push(b.toString(16).padStart(2, "0"));
-              ascii += (b >= 32 && b <= 126) ? String.fromCharCode(b) : ".";
-            } else {
-              hexParts.push("  ");
-              ascii += " ";
-            }
-          }
-          const addr = off.toString(16).padStart(6, "0");
-          lines.push(`${addr}  ${hexParts.slice(0, 8).join(" ")}  ${hexParts.slice(8).join(" ")}  |${ascii}|`);
-        }
-        if (bytes.length > limit) {
-          lines.push(`... (${(bytes.length - limit).toLocaleString("id-ID")} byte berikutnya dipotong)`);
-        }
-        return lines.join("\n");
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
 
       function showToast(msg) {
@@ -756,10 +695,10 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2500);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
       }
 
-      function copyText(text) {
+      function copyToClipboard(text) {
         const ta = document.createElement("textarea");
         ta.value = text;
         ta.style.position = "fixed";
@@ -775,7 +714,7 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
         document.body.removeChild(ta);
       }
 
-      function triggerDownload(blob, filename) {
+      function downloadBlob(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -787,7 +726,7 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
       }
 
       /* =========================================================================
-         Kriptografi: Pure JS MD5 (RFC 1321), Web Crypto SHA-256 & AES-256-CBC
+         2. KRIPTOGRAFI PURE-JS (MD5, SHA-256) & AES-256-CBC
          ========================================================================= */
       function md5Bytes(inputBytes) {
         const s = [
@@ -798,23 +737,19 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
         ];
         const K = new Uint32Array(64);
         for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0;
-
-        const origLen = inputBytes.length;
-        const bitLen = origLen * 8;
+        const origLen = inputBytes.length, bitLen = origLen * 8;
         const padLen = ((56 - ((origLen + 1) % 64)) + 64) % 64;
         const buf = new Uint8Array(origLen + 1 + padLen + 8);
         buf.set(inputBytes, 0);
         buf[origLen] = 0x80;
-
         const dv = new DataView(buf.buffer);
         dv.setUint32(buf.length - 8, bitLen >>> 0, true);
         dv.setUint32(buf.length - 4, Math.floor(bitLen / 0x100000000) >>> 0, true);
 
         let a0 = 0x67452301 >>> 0, b0 = 0xefcdab89 >>> 0, c0 = 0x98badcfe >>> 0, d0 = 0x10325476 >>> 0;
         const M = new Uint32Array(16);
-
-        for (let offset = 0; offset < buf.length; offset += 64) {
-          for (let j = 0; j < 16; j++) M[j] = dv.getUint32(offset + j * 4, true);
+        for (let off = 0; off < buf.length; off += 64) {
+          for (let j = 0; j < 16; j++) M[j] = dv.getUint32(off + j * 4, true);
           let A = a0, B = b0, C = c0, D = d0;
           for (let i = 0; i < 64; i++) {
             let F, g;
@@ -828,100 +763,181 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
           }
           a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
         }
-        const digest = new Uint8Array(16);
-        const outDv = new DataView(digest.buffer);
-        outDv.setUint32(0, a0, true); outDv.setUint32(4, b0, true);
-        outDv.setUint32(8, c0, true); outDv.setUint32(12, d0, true);
+        const digest = new Uint8Array(16), od = new DataView(digest.buffer);
+        od.setUint32(0, a0, true); od.setUint32(4, b0, true); od.setUint32(8, c0, true); od.setUint32(12, d0, true);
         return digest;
       }
 
-      async function sha256Bytes(bytes) {
-        return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-      }
-
-      async function aes256CbcDecrypt(ctBytes, keyBytes, ivBytes) {
-        const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-CBC" }, false, ["decrypt"]);
-        const plain = await crypto.subtle.decrypt({ name: "AES-CBC", iv: ivBytes }, key, ctBytes);
-        return new Uint8Array(plain);
-      }
-
-      /* =========================================================================
-         Dekompresi zlib / deflate-raw via DecompressionStream
-         ========================================================================= */
-      async function decompressStreamBytes(bytes, format) {
-        if (typeof DecompressionStream === "undefined") {
-          throw new Error("Browser ini belum mendukung DecompressionStream API.");
+      function sha256PureJS(bytes) {
+        const K = new Uint32Array([
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ]);
+        const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+        const bitLen = bytes.length * 8;
+        const padLen = ((56 - ((bytes.length + 1) % 64)) + 64) % 64;
+        const buf = new Uint8Array(bytes.length + 1 + padLen + 8);
+        buf.set(bytes, 0);
+        buf[bytes.length] = 0x80;
+        const dv = new DataView(buf.buffer);
+        dv.setUint32(buf.length - 8, Math.floor(bitLen / 0x100000000) >>> 0, false);
+        dv.setUint32(buf.length - 4, bitLen >>> 0, false);
+        const W = new Uint32Array(64);
+        const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+        for (let off = 0; off < buf.length; off += 64) {
+          for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+            const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+            W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+          }
+          let [a,b,c,d,e,f,g,h] = H;
+          for (let i = 0; i < 64; i++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+          H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
         }
-        const ds = new DecompressionStream(format);
-        const writer = ds.writable.getWriter();
-        writer.write(bytes);
-        writer.close();
-        const chunks = [];
-        const reader = ds.readable.getReader();
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          chunks.push(value);
-        }
-        const total = chunks.reduce((acc, c) => acc + c.length, 0);
-        const out = new Uint8Array(total);
-        let pos = 0;
-        for (const c of chunks) { out.set(c, pos); pos += c.length; }
+        const out = new Uint8Array(32), od = new DataView(out.buffer);
+        for (let i = 0; i < 8; i++) od.setUint32(i * 4, H[i], false);
         return out;
       }
 
-      async function zlibDecompress(bytes) {
-        try {
-          return await decompressStreamBytes(bytes, "deflate");
-        } catch (_) {
-          return await decompressStreamBytes(bytes.subarray(2), "deflate-raw");
+      async function sha256Bytes(bytes) {
+        if (crypto && crypto.subtle) {
+          try { return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)); } catch (_) {}
         }
+        return sha256PureJS(bytes);
+      }
+
+      async function aes256CbcDecrypt(ct, key, iv) {
+        const k = await crypto.subtle.importKey("raw", key, { name: "AES-CBC" }, false, ["decrypt"]);
+        return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CBC", iv }, k, ct));
       }
 
       /* =========================================================================
-         Layer 1, 7, 8, 2, 3, 4, 5, 6 Implementations
+         3. DEKOMPRESOR INFLATE / ZLIB PURE-JS (Kompatibel Android WebView)
          ========================================================================= */
-      async function decryptAesWrapper(text) {
-        if (!text.includes("_B64=") || !text.includes("_K1=") || !text.includes("_IV=")) return null;
-        const m1 = parseInt(text.match(/_M1=(\d+)/)[1], 10);
-        const m2 = parseInt(text.match(/_M2=(\d+)/)[1], 10);
-        const k1 = text.match(/_K1=\{([^}]+)\}/)[1].split(",").map(x => parseInt(x.trim(), 10));
-        const k2 = text.match(/_K2=\{([^}]+)\}/)[1].split(",").map(x => parseInt(x.trim(), 10));
-        const ivB64 = text.match(/_IV='([^']+)'/)[1];
-        const b64Data = text.match(/_B64='([^']+)'/)[1];
-        const aesKey = new Uint8Array([...k1.map(x => (x ^ m1) & 0xff), ...k2.map(x => (x ^ m2) & 0xff)]);
-        const plain = await aes256CbcDecrypt(base64ToBytes(b64Data), aesKey, base64ToBytes(ivB64));
-        return bytesToLatin1(plain).trim();
-      }
+      function inflateRawPureJS(data) {
+        let pos = 0, bitBuf = 0, bitCnt = 0;
+        const out = [];
+        const needBits = (n) => {
+          while (bitCnt < n) {
+            if (pos >= data.length) throw new Error("Inflate: data terpotong.");
+            bitBuf |= data[pos++] << bitCnt;
+            bitCnt += 8;
+          }
+          const v = bitBuf & ((1 << n) - 1);
+          bitBuf >>>= n;
+          bitCnt -= n;
+          return v;
+        };
 
-      function extractDecimalEscapedEq(text) {
-        const m = text.match(/\(\s*"((?:\\\d{1,3})+)"\s*\)/);
-        if (!m) return null;
-        const nums = [...m[1].matchAll(/\\(\d{1,3})/g)].map(x => parseInt(x[1], 10) & 0xff);
-        const decoded = bytesToLatin1(new Uint8Array(nums));
-        return decoded.startsWith("=") ? decoded : null;
-      }
+        const buildTree = (lengths) => {
+          const maxBits = Math.max(0, ...lengths);
+          const blCount = new Int32Array(maxBits + 1);
+          for (const l of lengths) if (l > 0) blCount[l]++;
+          const nextCode = new Int32Array(maxBits + 1);
+          let code = 0;
+          for (let b = 1; b <= maxBits; b++) { code = (code + blCount[b - 1]) << 1; nextCode[b] = code; }
+          const map = new Map();
+          for (let sym = 0; sym < lengths.length; sym++) {
+            const len = lengths[sym];
+            if (len > 0) map.set((len << 16) | nextCode[len]++, sym);
+          }
+          return { map, maxBits };
+        };
 
-      async function decodeAndroluaEq(s) {
-        const trimmed = s.trim();
-        if (!trimmed.startsWith("=")) throw new Error("Payload AndroLua+ harus diawali '='.");
-        const cleanB64 = "H" + trimmed.slice(1).replace(/\s+/g, "");
-        const v7 = base64ToBytes(cleanB64);
-        const v16 = new Uint8Array(v7.length);
-        let v30 = 0;
-        for (let i = 0; i < v7.length; i++) {
-          v30 ^= v7[i];
-          v16[i] = v30;
+        const decodeSym = (tree) => {
+          let code = 0;
+          for (let len = 1; len <= tree.maxBits; len++) {
+            code = (code << 1) | needBits(1);
+            const sym = tree.map.get((len << 16) | code);
+            if (sym !== undefined) return sym;
+          }
+          throw new Error("Inflate: kode Huffman tidak valid.");
+        };
+
+        const fixedLit = new Int32Array(288);
+        for (let i = 0; i <= 143; i++) fixedLit[i] = 8;
+        for (let i = 144; i <= 255; i++) fixedLit[i] = 9;
+        for (let i = 256; i <= 279; i++) fixedLit[i] = 7;
+        for (let i = 280; i <= 287; i++) fixedLit[i] = 8;
+        const fixedLitTree = buildTree(fixedLit);
+        const fixedDistTree = buildTree(new Int32Array(32).fill(5));
+
+        const lenBase = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+        const lenExtra = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+        const distBase = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+        const distExtra = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+        const clOrder = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+
+        let bfinal = 0;
+        while (!bfinal) {
+          bfinal = needBits(1);
+          const btype = needBits(2);
+          if (btype === 0) {
+            bitBuf = 0; bitCnt = 0;
+            const len = data[pos] | (data[pos + 1] << 8);
+            pos += 4;
+            for (let i = 0; i < len; i++) out.push(data[pos++]);
+          } else if (btype === 1 || btype === 2) {
+            let litTree = fixedLitTree, distTree = fixedDistTree;
+            if (btype === 2) {
+              const hlit = needBits(5) + 257, hdist = needBits(5) + 1, hclen = needBits(4) + 4;
+              const clLens = new Int32Array(19);
+              for (let i = 0; i < hclen; i++) clLens[clOrder[i]] = needBits(3);
+              const clTree = buildTree(clLens);
+              const allLens = new Int32Array(hlit + hdist);
+              let idx = 0;
+              while (idx < allLens.length) {
+                const sym = decodeSym(clTree);
+                if (sym < 16) allLens[idx++] = sym;
+                else if (sym === 16) { const r = needBits(2) + 3, p = allLens[idx - 1]; for (let k = 0; k < r; k++) allLens[idx++] = p; }
+                else if (sym === 17) { const r = needBits(3) + 3; for (let k = 0; k < r; k++) allLens[idx++] = 0; }
+                else { const r = needBits(7) + 11; for (let k = 0; k < r; k++) allLens[idx++] = 0; }
+              }
+              litTree = buildTree(allLens.subarray(0, hlit));
+              distTree = buildTree(allLens.subarray(hlit));
+            }
+            while (true) {
+              const sym = decodeSym(litTree);
+              if (sym < 256) out.push(sym);
+              else if (sym === 256) break;
+              else {
+                const lIdx = sym - 257, length = lenBase[lIdx] + needBits(lenExtra[lIdx]);
+                const dIdx = decodeSym(distTree), dist = distBase[dIdx] + needBits(distExtra[dIdx]);
+                for (let k = 0; k < length; k++) out.push(out[out.length - dist]);
+              }
+            }
+          } else throw new Error("Inflate: tipe blok tidak valid.");
         }
-        v16[0] = 0x78; // 120
-        return await zlibDecompress(v16);
+        return new Uint8Array(out);
       }
 
+      async function decompressBytes(bytes, isRaw = false) {
+        return isRaw ? inflateRawPureJS(bytes) : inflateRawPureJS(bytes.subarray(2));
+      }
+
+      /* =========================================================================
+         4. MESIN DEKRIPSI BERLAPIS REKURSIF (8 Lapisan, Maks 12 Iterasi)
+         ========================================================================= */
       function isLua53Bytecode(bytes) {
         return bytes && bytes.length >= 34 &&
           (bytes[0] === 0x1b || bytes[0] === 0x1c) &&
-          bytes[1] === 0x4c && bytes[2] === 0x75 && bytes[3] === 0x61 &&
-          bytes[4] === 0x53;
+          bytes[1] === 0x4c && bytes[2] === 0x75 && bytes[3] === 0x61 && bytes[4] === 0x53;
       }
 
       function xdecryptStr(buf) {
@@ -930,422 +946,301 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
         const b = new Uint8Array(buf);
         if (n <= 40) {
           if (n >= 2) {
-            const v6 = (n % 255) ^ b[0];
-            const v7 = n + v6;
+            const v6 = (n % 255) ^ b[0], v7 = n + v6;
             let v8 = v6 + 2 * n;
-            for (let i = 1; i < n; i++) {
-              b[i] ^= v8 % 255;
-              v8 += v7;
-            }
+            for (let i = 1; i < n; i++) { b[i] ^= v8 % 255; v8 += v7; }
           }
           b[0] ^= n % 255;
         } else {
-          const v12 = b[0];
+          const v12 = b[0], v15 = v12 ^ (n % 255);
           let v11 = n;
-          const v15 = v12 ^ (n % 255);
-          for (let i = 1; i < n; i++) {
-            v11 += v15 + n;
-            b[i] ^= v11 % 255;
-          }
+          for (let i = 1; i < n; i++) { v11 += v15 + n; b[i] ^= v11 % 255; }
           b[0] ^= n % 255;
         }
         return b;
       }
 
-      function patchLuac(inputBytes) {
+      function patchAndParseLuac(inputBytes) {
         const out = new Uint8Array(inputBytes);
         const dv = new DataView(out.buffer, out.byteOffset, out.byteLength);
-        const shouldDecryptStrings = (out[0] === 0x1c);
-        const sizeOfSizeT = (out.length > 14 && (out[13] === 4 || out[13] === 8)) ? out[13] : 4;
-        let pos = 34;
+        const encryptedStrings = (out[0] === 0x1c);
 
-        const allStrings = [];
-        const allConstants = [];
-        let funcCounter = 0;
-        let deadPatchedCount = 0;
+        const intSize = out[12] || 4;
+        const sizeTSize = out[13] || 4;
+        const insSize = out[14] || 4;
+        const luaIntSize = out[15] || 8;
+        const luaNumSize = out[16] || 8;
+        let pos = 17 + luaIntSize + luaNumSize + 1;
 
-        function rb() { const v = out[pos]; pos += 1; return v; }
-        function ri() { const v = dv.getInt32(pos, true); pos += 4; return v; }
-        function rSizeT() {
-          if (sizeOfSizeT === 8) {
-            const lo = dv.getUint32(pos, true);
-            const hi = dv.getUint32(pos + 4, true);
-            pos += 8;
-            return hi * 0x100000000 + lo;
+        const allStrings = [], allConstants = [], allProtos = [];
+        let funcCounter = 0, deadPatchedCount = 0;
+
+        const rb = () => out[pos++];
+        const ri = () => { const v = dv.getInt32(pos, true); pos += intSize; return v; };
+        const rSizeT = () => {
+          if (sizeTSize === 8) {
+            const lo = dv.getUint32(pos, true), hi = dv.getUint32(pos + 4, true);
+            pos += 8; return hi * 0x100000000 + lo;
           }
-          return ri();
-        }
+          const v = dv.getUint32(pos, true); pos += 4; return v;
+        };
 
-        function rs() {
+        const rs = () => {
           let sz = rb();
           if (sz === 255) sz = rSizeT();
           if (sz === 0) return null;
           sz -= 1;
-          const rp = pos;
-          const raw = out.subarray(pos, pos + sz);
+          const rp = pos, raw = out.subarray(pos, pos + sz);
           pos += sz;
-          if (shouldDecryptStrings) {
+          if (encryptedStrings) {
             const dec = xdecryptStr(raw);
             out.set(dec, rp);
             return dec;
           }
           return new Uint8Array(raw);
-        }
+        };
 
-        function walkFunc() {
-          const funcId = funcCounter++;
-          const funcName = funcId === 0 ? "main" : `func_${funcId}`;
+        const walkFunc = () => {
+          const id = funcCounter++, name = id === 0 ? "main" : `func_${id}`;
+          const srcBytes = rs(), source = srcBytes ? bytesToUtf8(srcBytes) : "";
+          if (srcBytes) { allStrings.push(srcBytes); allConstants.push({ kind: "Source", func: name, value: source }); }
 
-          const srcBytes = rs();
-          const source = srcBytes ? bytesToUtf8(srcBytes) : "";
-          if (srcBytes !== null) {
-            allStrings.push(srcBytes);
-            allConstants.push({ kind: "Source", func: funcName, value: source });
-          }
+          const lineDefined = ri(), lastLineDefined = ri();
+          const numParams = rb(), isVararg = rb(), maxStackSize = rb();
+          const nc = ri(), codePos = pos, code = new Uint32Array(nc);
+          for (let i = 0; i < nc; i++) code[i] = dv.getUint32(codePos + i * insSize, true);
+          pos += nc * insSize;
 
-          const lineDefined = ri();
-          const lastLineDefined = ri();
-          const numParams = rb();
-          const isVararg = rb();
-          const maxStackSize = rb();
-
-          const nc = ri();
-          const codePos = pos;
-          const code = new Uint32Array(nc);
-          for (let i = 0; i < nc; i++) code[i] = dv.getUint32(codePos + 4 * i, true);
-          pos += nc * 4;
-
-          // BFS reachability dari pc = 0
-          const reachable = new Set();
-          const queue = [0];
-          let qHead = 0;
-          while (qHead < queue.length) {
-            const pc = queue[qHead++];
+          // Layer 5: BFS Reachability Dead-Code Cleaner
+          const reachable = new Set(), q = [0];
+          for (let qh = 0; qh < q.length; qh++) {
+            const pc = q[qh];
             if (pc < 0 || pc >= nc || reachable.has(pc)) continue;
             reachable.add(pc);
-            const ins = code[pc];
-            const op = ins & 0x3f;
-            const sBx = ((ins >>> 14) & 0x3ffff) - 131071;
-
-            if (op === 30) queue.push(pc + 1 + sBx); // JMP
-            else if (op === 31 || op === 32 || op === 33 || op === 34 || op === 35 || op === 41) {
-              queue.push(pc + 1); queue.push(pc + 2);
-            } else if (op === 39 || op === 40 || op === 42) {
-              queue.push(pc + 1); queue.push(pc + 1 + sBx);
-            } else if (op === 38) {
-              // RETURN
-            } else if (op === 37) {
-              queue.push(pc + 1); // TAILCALL
-            } else if (op === 2) {
-              queue.push(pc + 1); queue.push(pc + 2); // LOADKX
-            } else {
-              queue.push(pc + 1);
-            }
+            const ins = code[pc], op = ins & 0x3f, sBx = ((ins >>> 14) & 0x3ffff) - 131071;
+            if (op === 30) q.push(pc + 1 + sBx);
+            else if (op === 31 || op === 32 || op === 33 || op === 34 || op === 35 || op === 41) { q.push(pc + 1); q.push(pc + 2); }
+            else if (op === 39 || op === 40 || op === 42) { q.push(pc + 1); q.push(pc + 1 + sBx); }
+            else if (op === 38) { /* RETURN */ }
+            else if (op === 2) { q.push(pc + 1); q.push(pc + 2); }
+            else q.push(pc + 1);
           }
 
           const patchedPcs = new Set();
           for (let pc = 0; pc < nc; pc++) {
             if (!reachable.has(pc)) {
-              const replacement = (pc === nc - 1) ? 0x00800026 : 0x00000000;
-              dv.setUint32(codePos + 4 * pc, replacement, true);
-              code[pc] = replacement;
+              const rep = pc === nc - 1 ? 0x00800026 : 0x00000000;
+              dv.setUint32(codePos + pc * insSize, rep, true);
+              code[pc] = rep;
               patchedPcs.add(pc);
               deadPatchedCount++;
             }
           }
 
-          const nk = ri();
-          const constants = [];
+          const nk = ri(), constants = [];
           for (let i = 0; i < nk; i++) {
             const t = rb();
             if (t === 0) constants.push({ type: "nil", value: null });
             else if (t === 1) constants.push({ type: "boolean", value: rb() !== 0 });
             else if (t === 3) {
-              const num = dv.getFloat64(pos, true); pos += 8;
+              const num = dv.getFloat64(pos, true); pos += luaNumSize;
               constants.push({ type: "number", value: num });
-              allConstants.push({ kind: "Float", func: funcName, value: String(num) });
+              allConstants.push({ kind: "Float", func: name, value: String(num) });
             } else if (t === 19) {
-              const iv = dv.getBigInt64(pos, true); pos += 8;
+              const iv = dv.getBigInt64(pos, true); pos += luaIntSize;
               constants.push({ type: "integer", value: iv });
-              allConstants.push({ kind: "Integer", func: funcName, value: iv.toString() });
+              allConstants.push({ kind: "Integer", func: name, value: iv.toString() });
             } else if (t === 4 || t === 20) {
-              const st = rs();
-              const strVal = st ? bytesToUtf8(st) : "";
-              if (st !== null) {
-                allStrings.push(st);
-                allConstants.push({ kind: "String", func: funcName, value: strVal });
-              }
+              const st = rs(), strVal = st ? bytesToUtf8(st) : "";
+              if (st) { allStrings.push(st); allConstants.push({ kind: "String", func: name, value: strVal }); }
               constants.push({ type: "string", value: strVal, raw: st });
-            } else {
-              constants.push({ type: "unknown", value: null });
-            }
+            } else constants.push({ type: "unknown", value: null });
           }
 
-          const nu = ri();
-          const upvalues = [];
+          const nu = ri(), upvalues = [];
           for (let i = 0; i < nu; i++) upvalues.push({ instack: rb(), idx: rb(), name: "" });
 
-          const np = ri();
-          const protos = [];
+          const np = ri(), protos = [];
           for (let i = 0; i < np; i++) protos.push(walkFunc());
 
-          const nl = ri();
-          const lineInfo = new Int32Array(nl);
+          const nl = ri(), lineInfo = new Int32Array(nl);
           for (let i = 0; i < nl; i++) lineInfo[i] = ri();
 
-          const nloc = ri();
-          const locVars = [];
+          const nloc = ri(), locVars = [];
           for (let i = 0; i < nloc; i++) {
-            const st = rs();
-            const name = st ? bytesToUtf8(st) : "";
-            const startpc = ri();
-            const endpc = ri();
-            if (st !== null) {
-              allStrings.push(st);
-              allConstants.push({ kind: "Local", func: funcName, value: name });
-            }
-            locVars.push({ name, startpc, endpc });
+            const st = rs(), lName = st ? bytesToUtf8(st) : "", startpc = ri(), endpc = ri();
+            if (st) { allStrings.push(st); allConstants.push({ kind: "Local", func: name, value: lName }); }
+            locVars.push({ name: lName, startpc, endpc });
           }
 
           const nupn = ri();
           for (let i = 0; i < nupn; i++) {
-            const st = rs();
-            const name = st ? bytesToUtf8(st) : "";
-            if (st !== null) {
-              allStrings.push(st);
-              allConstants.push({ kind: "Upvalue", func: funcName, value: name });
-            }
-            if (i < upvalues.length) upvalues[i].name = name;
+            const st = rs(), uName = st ? bytesToUtf8(st) : "";
+            if (st) { allStrings.push(st); allConstants.push({ kind: "Upvalue", func: name, value: uName }); }
+            if (i < upvalues.length) upvalues[i].name = uName;
           }
 
-          return {
-            id: funcId, name: funcName, source, lineDefined, lastLineDefined,
-            numParams, isVararg, maxStackSize, code, patchedPcs,
-            constants, upvalues, protos, lineInfo, locVars
+          const proto = {
+            id, name, source, lineDefined, lastLineDefined, numParams, isVararg, maxStackSize,
+            code, patchedPcs, constants, upvalues, protos, lineInfo, locVars
           };
-        }
+          allProtos.push(proto);
+          return proto;
+        };
 
         const rootProto = walkFunc();
         out[0] = 0x1b;
+        allProtos.sort((a, b) => a.id - b.id);
+        return { luacBytes: out, allStrings, allConstants, rootProto, allProtos, funcCount: funcCounter, deadPatchedCount };
+      }
 
-        return {
-          luacBytes: out, allStrings, allConstants, rootProto,
-          funcCount: funcCounter, deadPatchedCount
-        };
+      async function decryptAesWrapper(text) {
+        if (!text.includes("_B64=") || !text.includes("_K1=") || !text.includes("_IV=")) return null;
+        const m1 = parseInt(text.match(/_M1=(\d+)/)[1], 10), m2 = parseInt(text.match(/_M2=(\d+)/)[1], 10);
+        const k1 = text.match(/_K1=\{([^}]+)\}/)[1].split(",").map(x => parseInt(x.trim(), 10));
+        const k2 = text.match(/_K2=\{([^}]+)\}/)[1].split(",").map(x => parseInt(x.trim(), 10));
+        const iv = base64ToBytes(text.match(/_IV='([^']+)'/)[1]);
+        const ct = base64ToBytes(text.match(/_B64='([^']+)'/)[1]);
+        const key = new Uint8Array([...k1.map(x => (x ^ m1) & 0xff), ...k2.map(x => (x ^ m2) & 0xff)]);
+        return bytesToLatin1(await aes256CbcDecrypt(ct, key, iv)).trim();
+      }
+
+      function extractDecimalEscapedEq(text) {
+        const m = text.match(/\(\s*"((?:\\\d{1,3})+)"\s*\)/);
+        if (!m) return null;
+        const arr = [...m[1].matchAll(/\\(\d{1,3})/g)].map(x => parseInt(x[1], 10) & 0xff);
+        const dec = bytesToLatin1(new Uint8Array(arr));
+        return dec.startsWith("=") ? dec : null;
+      }
+
+      async function decodeAndroluaEq(s) {
+        const v7 = base64ToBytes("H" + s.trim().slice(1).replace(/\s+/g, ""));
+        const v16 = new Uint8Array(v7.length);
+        let v30 = 0;
+        for (let i = 0; i < v7.length; i++) { v30 ^= v7[i]; v16[i] = v30; }
+        v16[0] = 0x78;
+        return await decompressBytes(v16, false);
       }
 
       async function decryptTwoStageSha256Aes(text, loaderEq) {
-        const regex = /local\s+[A-Za-z0-9_]+\s*=\s*(?:\[\[([\s\S]{100,}?)\]\]|["']([A-Za-z0-9+/=\s]{100,})["'])/g;
-        const b64Vars = [];
+        const rx = /local\s+[A-Za-z0-9_]+\s*=\s*(?:\[\[([\s\S]{100,}?)\]\]|["']([A-Za-z0-9+/=\s]{100,})["'])/g;
+        const vars = [];
         let m;
-        while ((m = regex.exec(text)) !== null) {
-          const val = (m[1] || m[2] || "").replace(/\s+/g, "");
-          if (val.length >= 100) b64Vars.push(val);
+        while ((m = rx.exec(text)) !== null) {
+          const v = (m[1] || m[2] || "").replace(/\s+/g, "");
+          if (v.length >= 100) vars.push(v);
         }
-        if (b64Vars.length < 2) return null;
-
-        const loaderParsed = patchLuac(await decodeAndroluaEq(loaderEq));
-        const iv1Candidates = loaderParsed.allStrings.map(bytesToLatin1).filter(s => /^R_\d+$/.test(s));
-        if (iv1Candidates.length === 0) return null;
-
-        const ct1 = base64ToBytes(b64Vars[0]);
-        const ct2 = base64ToBytes(b64Vars[1]);
-        const key1 = await sha256Bytes(ct2);
-        const iv1 = md5Bytes(latin1ToBytes(iv1Candidates[0]));
-
-        const stage2Eq = bytesToLatin1(await aes256CbcDecrypt(ct1, key1, iv1)).trim();
-        if (!stage2Eq.startsWith("=")) return null;
-
-        const stage2Parsed = patchLuac(await decodeAndroluaEq(stage2Eq));
-        const iv2Candidates = stage2Parsed.allStrings.map(bytesToLatin1).filter(s => /^S_\d+$/.test(s));
-        if (iv2Candidates.length === 0) return null;
-
-        const v = key1[0] + 1;
-        const k1 = (4411468 ^ (v * 4099)) >>> 0;
-        const k2 = (4464051 ^ (v * 8191)) >>> 0;
+        if (vars.length < 2) return null;
+        const lp = patchAndParseLuac(await decodeAndroluaEq(loaderEq));
+        const iv1s = lp.allStrings.map(bytesToLatin1).filter(s => /^R_\d+$/.test(s));
+        if (!iv1s.length) return null;
+        const ct1 = base64ToBytes(vars[0]), ct2 = base64ToBytes(vars[1]);
+        const key1 = await sha256Bytes(ct2), iv1 = md5Bytes(latin1ToBytes(iv1s[0]));
+        const stage2 = bytesToLatin1(await aes256CbcDecrypt(ct1, key1, iv1)).trim();
+        if (!stage2.startsWith("=")) return null;
+        const s2p = patchAndParseLuac(await decodeAndroluaEq(stage2));
+        const iv2s = s2p.allStrings.map(bytesToLatin1).filter(s => /^S_\d+$/.test(s));
+        if (!iv2s.length) return null;
+        const v = key1[0] + 1, k1 = (4411468 ^ (v * 4099)) >>> 0, k2 = (4464051 ^ (v * 8191)) >>> 0;
         const key2 = await sha256Bytes(latin1ToBytes(`false|false|false|C|C|C|function:|1423|${k1}|${k2}`));
-        const iv2 = md5Bytes(latin1ToBytes(iv2Candidates[0]));
-
-        const rawDeflate = await aes256CbcDecrypt(ct2, key2, iv2);
-        return bytesToLatin1(await decompressStreamBytes(rawDeflate, "deflate-raw")).trim();
+        const iv2 = md5Bytes(latin1ToBytes(iv2s[0]));
+        return bytesToLatin1(await decompressBytes(await aes256CbcDecrypt(ct2, key2, iv2), true)).trim();
       }
 
       async function tryExtractLayer6Inflater(allStrings) {
-        const strs = allStrings.map(bytesToLatin1);
-        const b64Chunks = [];
-        for (const s of strs) {
-          const t = s.trim();
-          if (t.length >= 20 && /^[A-Za-z0-9+/=]+$/.test(t)) {
-            b64Chunks.push(t);
-          }
-        }
-        if (b64Chunks.length === 0) return null;
-
-        const candidates = [];
-        const joined = b64Chunks.join("");
-        if (joined.startsWith("eNr") || joined.startsWith("eJw")) candidates.push(joined);
-        for (const c of b64Chunks) {
-          if (c.startsWith("eNr") || c.startsWith("eJw")) candidates.push(c);
-        }
-
-        for (const b64 of candidates) {
+        const chunks = allStrings.map(bytesToLatin1).map(s => s.trim()).filter(s => s.length >= 20 && /^[A-Za-z0-9+/=]+$/.test(s));
+        if (!chunks.length) return null;
+        const cands = [];
+        const joined = chunks.join("");
+        if (joined.startsWith("eNr") || joined.startsWith("eJw")) cands.push(joined);
+        for (const c of chunks) if (c.startsWith("eNr") || c.startsWith("eJw")) cands.push(c);
+        for (const b64 of cands) {
           try {
-            const raw = base64ToBytes(b64);
-            const decompressed = await zlibDecompress(raw);
-            const text = bytesToUtf8(decompressed);
-            if (text && text.length > 10) return text;
-          } catch (_) {
-            // lanjut kandidat berikutnya
-          }
+            const txt = bytesToUtf8(await decompressBytes(base64ToBytes(b64), false));
+            if (txt.length > 10) return txt;
+          } catch (_) {}
         }
         return null;
       }
 
-      /* =========================================================================
-         2. Pipeline Dekripsi Multi-Layer Rekursif (Maksimal 12 Iterasi)
-         ========================================================================= */
-      async function runRecursiveDecryption(initialText) {
-        const MAX_ITER = 12;
-        const history = [];
-        let currentText = initialText;
-        let currentParsed = null;
-        let finalPlainLua = null;
+      async function runRecursivePipeline(initialBytes) {
+        const layers = [];
+        let curBytes = initialBytes, curText = bytesToLatin1(initialBytes);
+        let parsed = null, plainLua = null;
 
-        for (let iter = 1; iter <= MAX_ITER; iter++) {
-          let label = "";
-          let note = "";
-
-          // Cek apakah input berupa bytecode Lua 5.3 mentah langsung (misal unggah .luac)
-          const rawBytes = latin1ToBytes(currentText);
-          if (isLua53Bytecode(rawBytes)) {
-            currentParsed = patchLuac(rawBytes);
-            label = `Lapisan ${history.length + 1}: Bytecode Lua 5.3 Mentah`;
-            note = `xLoadString + BFS Cleaner (${currentParsed.funcCount} fungsi, ${currentParsed.deadPatchedCount} instruksi mati).`;
-            history.push({
-              index: history.length + 1,
-              label,
-              note,
-              bytes: currentParsed.luacBytes,
-              funcCount: currentParsed.funcCount,
-              stringCount: currentParsed.allStrings.length,
-              deadCount: currentParsed.deadPatchedCount
+        for (let iter = 1; iter <= 12; iter++) {
+          if (curBytes && isLua53Bytecode(curBytes)) {
+            const wasEnc = curBytes[0] === 0x1c;
+            parsed = patchAndParseLuac(curBytes);
+            layers.push({
+              idx: layers.length + 1,
+              title: `Lapisan ${layers.length + 1}: Bytecode Lua 5.3${wasEnc ? " (xLoadString)" : ""}`,
+              desc: `${parsed.luacBytes.length.toLocaleString("id-ID")} B • ${parsed.funcCount} fungsi • ${parsed.deadPatchedCount} NOP dibersihkan.`,
+              bytes: parsed.luacBytes
             });
+            curBytes = null;
           } else {
-            // Layer 1: AES-256-CBC Wrapper
-            const aesInner = await decryptAesWrapper(currentText);
-            if (aesInner !== null) {
-              history.push({
-                index: history.length + 1,
-                label: `Lapisan ${history.length + 1}: Wrapper AES-256-CBC`,
-                note: `Berhasil mendekripsi _B64/_K1/_K2/_IV (${aesInner.length} karakter).`,
-                bytes: null, funcCount: 0, stringCount: 0, deadCount: 0
-              });
-              currentText = aesInner;
-              continue;
+            const aesRes = await decryptAesWrapper(curText);
+            if (aesRes !== null) {
+              layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: AES-256-CBC Wrapper`, desc: "Kunci 32-byte dipulihkan & didekripsi.", bytes: null });
+              curText = aesRes; continue;
             }
-
-            // Layer 7 & 8: Decimal-Escaped + Two-Stage SHA256/MD5 AES + Raw Deflate
-            if (!currentText.trim().startsWith("=")) {
-              const decEq = extractDecimalEscapedEq(currentText);
+            if (!curText.trim().startsWith("=")) {
+              const decEq = extractDecimalEscapedEq(curText);
               if (decEq !== null) {
-                const twoStage = await decryptTwoStageSha256Aes(currentText, decEq);
+                const twoStage = await decryptTwoStageSha256Aes(curText, decEq);
                 if (twoStage !== null) {
-                  history.push({
-                    index: history.length + 1,
-                    label: `Lapisan ${history.length + 1}: Two-Stage SHA256/MD5 AES + Deflate`,
-                    note: "Berhasil melewati Stage 1 & Stage 2 + Raw Deflate.",
-                    bytes: null, funcCount: 0, stringCount: 0, deadCount: 0
-                  });
-                  currentText = twoStage;
-                  continue;
-                } else {
-                  history.push({
-                    index: history.length + 1,
-                    label: `Lapisan ${history.length + 1}: Decimal-Escaped Loader`,
-                    note: 'Mengekstrak string "\\61..." ke payload "=".',
-                    bytes: null, funcCount: 0, stringCount: 0, deadCount: 0
-                  });
-                  currentText = decEq;
-                  continue;
+                  layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: Two-Stage SHA256/MD5 AES`, desc: "Stage 1, Stage 2, & Raw Deflate terbuka.", bytes: null });
+                  curText = twoStage; continue;
                 }
+                layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: Decimal-Escaped Loader`, desc: 'String "\\61..." didekode ke payload "=".', bytes: null });
+                curText = decEq; continue;
               }
             }
 
-            // Layer 2: Ekstrak payload "=" (murni, loadstring, atau dari teks/luac mentah)
             let eqPayload = null;
-            const trimmed = currentText.trim();
-            if (/^=[A-Za-z0-9+/=\s]{24,}$/.test(trimmed)) {
-              eqPayload = trimmed;
-            } else {
-              const mLoad = currentText.match(/loadstring\(\s*"(=[\s\S]*?)"\s*\)/);
-              if (mLoad) {
-                eqPayload = mLoad[1];
-              } else {
-                const mAny = currentText.match(/=[A-Za-z0-9+/]{24,}={0,2}/);
-                if (mAny) eqPayload = mAny[0];
+            const trimmed = curText.trim();
+            if (/^=[A-Za-z0-9+/=\s]{24,}$/.test(trimmed)) eqPayload = trimmed;
+            else {
+              const ml = curText.match(/loadstring\(\s*"(=[\s\S]*?)"\s*\)/);
+              if (ml) eqPayload = ml[1];
+              else {
+                const ma = curText.match(/=[A-Za-z0-9+/]{24,}={0,2}/);
+                if (ma) eqPayload = ma[0];
               }
             }
 
             if (!eqPayload) {
-              if (history.length === 0) {
-                throw new Error("Tidak ditemukan payload AndroLua+ ('='), wrapper AES, atau bytecode Lua 5.3 yang valid.");
-              }
-              // Jika lapisan dalam ternyata sudah berupa teks sumber Lua biasa
-              finalPlainLua = currentText;
-              break;
+              if (layers.length === 0) throw new Error("Format tidak dikenali. Pastikan file adalah .luac Lua 5.3 atau skrip AndroLua+/Jieshuo terenkripsi.");
+              plainLua = curText; break;
             }
 
-            const decompressed = await decodeAndroluaEq(eqPayload);
-
-            // Jika hasil dekompresi BUKAN bytecode Lua 5.3 -> teks sumber Lua asli!
-            if (!isLua53Bytecode(decompressed)) {
-              const plainText = bytesToUtf8(decompressed);
-              history.push({
-                index: history.length + 1,
-                label: `Lapisan ${history.length + 1}: Teks Sumber Lua Asli`,
-                note: `Dekompresi zlib menghasilkan teks Lua langsung (${decompressed.length} byte).`,
-                bytes: null, funcCount: 0, stringCount: 0, deadCount: 0
-              });
-              // Cek apakah teks ini masih berupa wrapper AES / decimal-escaped
-              if (plainText.includes("_B64=") || extractDecimalEscapedEq(plainText)) {
-                currentText = plainText;
-                continue;
-              }
-              finalPlainLua = plainText;
-              break;
+            const dec = await decodeAndroluaEq(eqPayload);
+            if (!isLua53Bytecode(dec)) {
+              const txt = bytesToUtf8(dec);
+              layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: Sumber Lua Langsung`, desc: `Dekompresi zlib menghasilkan teks Lua asli (${dec.length} B).`, bytes: null });
+              if (txt.includes("_B64=") || extractDecimalEscapedEq(txt)) { curText = txt; continue; }
+              plainLua = txt; break;
             }
 
-            // Layer 3 & 5: Patch Lua 5.3 bytecode
-            currentParsed = patchLuac(decompressed);
-            history.push({
-              index: history.length + 1,
-              label: `Lapisan ${history.length + 1}: AndroLua+ '=' → Lua 5.3`,
-              note: `${currentParsed.luacBytes.length} B • ${currentParsed.funcCount} fungsi • ${currentParsed.allStrings.length} string • ${currentParsed.deadPatchedCount} NOP.`,
-              bytes: currentParsed.luacBytes,
-              funcCount: currentParsed.funcCount,
-              stringCount: currentParsed.allStrings.length,
-              deadCount: currentParsed.deadPatchedCount
+            parsed = patchAndParseLuac(dec);
+            layers.push({
+              idx: layers.length + 1,
+              title: `Lapisan ${layers.length + 1}: AndroLua+ '=' → Lua 5.3`,
+              desc: `${parsed.luacBytes.length.toLocaleString("id-ID")} B • ${parsed.funcCount} fungsi • ${parsed.deadPatchedCount} NOP anti-decompiler.`,
+              bytes: parsed.luacBytes
             });
           }
 
-          // Periksa isi string dari currentParsed untuk melihat apakah ada lapisan dalam lagi
-          if (currentParsed) {
-            const strLatinList = currentParsed.allStrings.map(bytesToLatin1);
-
-            // A. Cek Layer 4: CBC-XOR Hex Loader
-            if (
-              currentParsed.allStrings.length >= 2 &&
-              isHexBytes(currentParsed.allStrings[0]) &&
-              currentParsed.allStrings[0].length > 40
-            ) {
+          if (parsed) {
+            const strs = parsed.allStrings.map(bytesToLatin1);
+            if (parsed.allStrings.length >= 2 && isHexBytes(parsed.allStrings[0]) && parsed.allStrings[0].length > 40) {
               try {
-                const kfStr = bytesToLatin1(hexToBytes(strLatinList[0]));
+                const kfStr = bytesToLatin1(hexToBytes(strs[0]));
                 if (kfStr.startsWith("=")) {
-                  const kfParsed = patchLuac(await decodeAndroluaEq(kfStr));
-                  const key = kfParsed.allStrings[0];
-                  const encBytes = hexToBytes(strLatinList[1]);
-                  const iv = encBytes.subarray(0, 16);
-                  const ct = encBytes.subarray(16);
+                  const kfP = patchAndParseLuac(await decodeAndroluaEq(kfStr));
+                  const key = kfP.allStrings[0], enc = hexToBytes(strs[1]);
+                  const iv = enc.subarray(0, 16), ct = enc.subarray(16);
                   let prev = iv;
                   const res = new Uint8Array(ct.length);
                   for (let i = 0; i < ct.length; i += 16) {
@@ -1354,54 +1249,30 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
                     prev = blk;
                   }
                   const pad = res[res.length - 1];
-                  const unpadded = (pad > 0 && pad <= 16) ? res.subarray(0, res.length - pad) : res;
-                  const decText = bytesToLatin1(unpadded);
-                  history.push({
-                    index: history.length + 1,
-                    label: `Lapisan ${history.length + 1}: CBC-XOR Hex Loader`,
-                    note: `Berhasil membuka payload CBC-XOR (${decText.length} byte).`,
-                    bytes: null, funcCount: 0, stringCount: 0, deadCount: 0
-                  });
-                  currentText = decText;
+                  curText = bytesToLatin1((pad > 0 && pad <= 16) ? res.subarray(0, res.length - pad) : res);
+                  layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: CBC-XOR Hex Loader`, desc: "Dekripsi 16-byte CBC-XOR berhasil.", bytes: null });
                   continue;
                 }
-              } catch (_) { /* bukan Layer 4 */ }
+              } catch (_) {}
             }
 
-            // B. Cek Lapisan '=' Bersarang (seperti load("=IBRlyM5...")())
-            const nestedEq = strLatinList.find(s => /^=[A-Za-z0-9+/]{24,}={0,2}$/.test(s.trim()));
-            if (nestedEq) {
-              currentText = nestedEq.trim();
-              continue;
-            }
+            const nestedEq = strs.find(s => /^=[A-Za-z0-9+/]{24,}={0,2}$/.test(s.trim()));
+            if (nestedEq && parsed.rootProto.code.length <= 25) { curText = nestedEq.trim(); continue; }
 
-            // C. Cek Layer 6: Embedded Base64 + zlib/Inflater Chunks (eNr / eJw)
-            const layer6Text = await tryExtractLayer6Inflater(currentParsed.allStrings);
-            if (layer6Text !== null) {
-              history.push({
-                index: history.length + 1,
-                label: `Lapisan ${history.length + 1}: Embedded Base64 + Inflater (Layer 6)`,
-                note: `Kode sumber Lua asli diekstrak langsung (${layer6Text.length} karakter).`,
-                bytes: null, funcCount: 0, stringCount: 0, deadCount: 0
-              });
-              if (layer6Text.includes("_B64=") || extractDecimalEscapedEq(layer6Text)) {
-                currentText = layer6Text;
-                continue;
-              }
-              finalPlainLua = layer6Text;
-              break;
+            const l6 = await tryExtractLayer6Inflater(parsed.allStrings);
+            if (l6 !== null) {
+              layers.push({ idx: layers.length + 1, title: `Lapisan ${layers.length + 1}: Embedded Base64 + Inflater`, desc: `Kode sumber Lua asli diekstrak (${l6.length} karakter).`, bytes: null });
+              if (l6.includes("_B64=") || extractDecimalEscapedEq(l6)) { curText = l6; continue; }
+              plainLua = l6; break;
             }
-
-            // Tidak ada lapisan dalam lagi -> berhenti di lapisan terdalam
             break;
           }
         }
-
-        return { history, currentParsed, finalPlainLua };
+        return { layers, parsed, plainLua };
       }
 
       /* =========================================================================
-         Disassembler Lua 5.3 (47 Opcode)
+         5. TABEL 47 OPCODE LUA 5.3 & DISASSEMBLER
          ========================================================================= */
       const OPCODES = [
         ["MOVE","ABC"],["LOADK","ABx"],["LOADKX","ABx"],["LOADBOOL","ABC"],["LOADNIL","ABC"],
@@ -1416,514 +1287,705 @@ luac5.3 -p decompiled.lua &amp;&amp; echo "Sintaks Lua 5.3 valid!"</div>
         ["VARARG","ABC"],["EXTRAARG","Ax"]
       ];
 
-      function formatConst(c) {
+      function decIns(ins) {
+        return {
+          op: ins & 0x3f,
+          A: (ins >>> 6) & 0xff,
+          C: (ins >>> 14) & 0x1ff,
+          B: (ins >>> 23) & 0x1ff,
+          Bx: (ins >>> 14) & 0x3ffff,
+          sBx: ((ins >>> 14) & 0x3ffff) - 131071,
+          Ax: (ins >>> 6) & 0x3ffffff
+        };
+      }
+
+      function fmtConst(c) {
         if (!c || c.type === "nil") return "nil";
         if (c.type === "boolean") return c.value ? "true" : "false";
         if (c.type === "number" || c.type === "integer") return String(c.value);
-        if (c.type === "string") return escapeLuaString(c.value);
+        if (c.type === "string") return escapeLuaStr(c.value);
         return "nil";
       }
 
-      function decodeIns(ins) {
-        const op = ins & 0x3f;
-        const A = (ins >>> 6) & 0xff;
-        const C = (ins >>> 14) & 0x1ff;
-        const B = (ins >>> 23) & 0x1ff;
-        const Bx = (ins >>> 14) & 0x3ffff;
-        const sBx = Bx - 131071;
-        const Ax = (ins >>> 6) & 0x3ffffff;
-        return { op, A, B, C, Bx, sBx, Ax };
-      }
-
-      function disassembleProto(proto, outLines = []) {
-        outLines.push(`; === Function #${proto.id} (${proto.name}) | lines ${proto.lineDefined}-${proto.lastLineDefined} | params=${proto.numParams} vararg=${proto.isVararg} stack=${proto.maxStackSize} ===`);
-        const rkStr = (v) => (v >= 256 ? formatConst(proto.constants[v - 256]) : `R${v}`);
-        const upStr = (u) => (proto.upvalues[u] && proto.upvalues[u].name) ? proto.upvalues[u].name : (u === 0 && proto.id === 0 ? "_ENV" : `U${u}`);
-
+      function disassembleProto(proto) {
+        const lines = [`=== Function #${proto.id} (${proto.name}) | params=${proto.numParams} vararg=${proto.isVararg} stack=${proto.maxStackSize} ===`];
+        const rk = (v) => v >= 256 ? fmtConst(proto.constants[v - 256]) : `R${v}`;
+        const up = (u) => (proto.upvalues[u] && proto.upvalues[u].name) ? proto.upvalues[u].name : (u === 0 && proto.id === 0 ? "_ENV" : `U${u}`);
         for (let pc = 0; pc < proto.code.length; pc++) {
-          const ins = proto.code[pc];
-          const { op, A, B, C, Bx, sBx, Ax } = decodeIns(ins);
-          const [name, mode] = OPCODES[op] || [`OP_${op}`, "ABC"];
-          const line = pc < proto.lineInfo.length ? proto.lineInfo[pc] : 0;
-
-          let args = mode === "ABC" ? `${A} ${B} ${C}` : mode === "ABx" ? `${A} ${Bx}` : mode === "AsBx" ? `${A} ${sBx}` : `${Ax}`;
-          let comment = "";
-          if (proto.patchedPcs && proto.patchedPcs.has(pc)) comment = "[NOP / Dead-Code Dibersihkan]";
-          else if (op === 1) comment = formatConst(proto.constants[Bx]);
-          else if (op === 5 || op === 9) comment = upStr(B);
-          else if (op === 6) comment = `${upStr(B)}[${rkStr(C)}]`;
-          else if (op === 8) comment = `${upStr(A)}[${rkStr(B)}] = ${rkStr(C)}`;
-          else if (op === 7 || op === 12) comment = `R${B}[${rkStr(C)}]`;
-          else if (op === 10) comment = `R${A}[${rkStr(B)}] = ${rkStr(C)}`;
-          else if (op === 30 || op === 39 || op === 40 || op === 42) comment = `to PC ${pc + 1 + sBx}`;
-          else if (op === 44) comment = `proto #${proto.protos[Bx] ? proto.protos[Bx].id : Bx}`;
-
-          outLines.push(`  [${String(pc).padStart(4, " ")}] (L${String(line).padStart(4, " ")})  ${name.padEnd(10, " ")} ${args.padEnd(14, " ")}${comment ? " ; " + comment : ""}`);
-        }
-        outLines.push("");
-        for (const child of proto.protos) disassembleProto(child, outLines);
-        return outLines.join("\n");
-      }
-
-      /* =========================================================================
-         Rekonstruktor / Dekompilator Lua 5.3 Bawaan
-         ========================================================================= */
-      function reconstructProto(proto, indent = "") {
-        const lines = [];
-        const localByReg = new Map();
-        proto.locVars.forEach((lv, idx) => {
-          if (lv.name && isValidLuaIdent(lv.name) && !localByReg.has(idx)) {
-            localByReg.set(idx, lv.name);
-          }
-        });
-
-        const rName = (r) => {
-          if (localByReg.has(r)) return localByReg.get(r);
-          if (r < proto.numParams) return `arg${r + 1}`;
-          return `v${r}`;
-        };
-        const rkExpr = (v) => (v >= 256 ? formatConst(proto.constants[v - 256]) : rName(v));
-        const upName = (u) => {
-          const uv = proto.upvalues[u];
-          if (uv && uv.name) return uv.name;
-          if (u === 0 && proto.id === 0) return "_ENV";
-          return `upval_${u}`;
-        };
-
-        const fieldAccess = (obj, keyIdx) => {
-          if (keyIdx >= 256) {
-            const c = proto.constants[keyIdx - 256];
-            if (c && c.type === "string" && isValidLuaIdent(c.value)) {
-              return obj === "_ENV" ? c.value : `${obj}.${c.value}`;
-            }
-            return `${obj}[${formatConst(c)}]`;
-          }
-          return `${obj}[${rName(keyIdx)}]`;
-        };
-
-        const binOps = {
-          13:"+", 14:"-", 15:"*", 16:"%", 17:"^", 18:"/", 19:"//",
-          20:"&", 21:"|", 22:"~", 23:"<<", 24:">>"
-        };
-        const unOps = { 25:"-", 26:"~", 27:"not ", 28:"#" };
-        const selfMethods = new Map();
-
-        for (let pc = 0; pc < proto.code.length; pc++) {
-          const ins = proto.code[pc];
-          if (ins === 0x00000000) continue;
-          const { op, A, B, C, Bx, sBx } = decodeIns(ins);
-
-          if (op === 0) {
-            lines.push(`${indent}local ${rName(A)} = ${rName(B)}`);
-          } else if (op === 1) {
-            lines.push(`${indent}local ${rName(A)} = ${formatConst(proto.constants[Bx])}`);
-          } else if (op === 2) {
-            const ax = ((proto.code[pc + 1] || 0) >>> 6) & 0x3ffffff;
-            lines.push(`${indent}local ${rName(A)} = ${formatConst(proto.constants[ax])}`);
-            pc++;
-          } else if (op === 3) {
-            lines.push(`${indent}local ${rName(A)} = ${B !== 0 ? "true" : "false"}`);
-          } else if (op === 4) {
-            const arr = [];
-            for (let r = A; r <= A + B; r++) arr.push(rName(r));
-            lines.push(`${indent}local ${arr.join(", ")} = nil`);
-          } else if (op === 5) {
-            lines.push(`${indent}local ${rName(A)} = ${upName(B)}`);
-          } else if (op === 6) {
-            lines.push(`${indent}local ${rName(A)} = ${fieldAccess(upName(B), C)}`);
-          } else if (op === 7) {
-            lines.push(`${indent}local ${rName(A)} = ${fieldAccess(rName(B), C)}`);
-          } else if (op === 8) {
-            lines.push(`${indent}${fieldAccess(upName(A), B)} = ${rkExpr(C)}`);
-          } else if (op === 9) {
-            lines.push(`${indent}${upName(B)} = ${rName(A)}`);
-          } else if (op === 10) {
-            lines.push(`${indent}${fieldAccess(rName(A), B)} = ${rkExpr(C)}`);
-          } else if (op === 11) {
-            lines.push(`${indent}local ${rName(A)} = {}`);
-          } else if (op === 12) { // SELF -> obj:method
-            const c = C >= 256 ? proto.constants[C - 256] : null;
-            if (c && c.type === "string" && isValidLuaIdent(c.value)) {
-              selfMethods.set(A, `${rName(B)}:${c.value}`);
-            } else {
-              lines.push(`${indent}local ${rName(A + 1)} = ${rName(B)}`);
-              lines.push(`${indent}local ${rName(A)} = ${fieldAccess(rName(B), C)}`);
-            }
-          } else if (binOps[op]) {
-            lines.push(`${indent}local ${rName(A)} = ${rkExpr(B)} ${binOps[op]} ${rkExpr(C)}`);
-          } else if (unOps[op]) {
-            lines.push(`${indent}local ${rName(A)} = ${unOps[op]}${rName(B)}`);
-          } else if (op === 29) {
-            const parts = [];
-            for (let r = B; r <= C; r++) parts.push(rName(r));
-            lines.push(`${indent}local ${rName(A)} = ${parts.join(" .. ")}`);
-          } else if (op === 30) {
-            lines.push(`${indent}-- goto pc_${pc + 1 + sBx}`);
-          } else if (op === 31 || op === 32 || op === 33) {
-            const cmp = op === 31 ? (A ? "~=" : "==") : op === 32 ? (A ? ">=" : "<") : (A ? ">" : "<=");
-            lines.push(`${indent}if ${rkExpr(B)} ${cmp} ${rkExpr(C)} then`);
-          } else if (op === 34) {
-            lines.push(`${indent}if ${C ? "" : "not "}${rName(A)} then`);
-          } else if (op === 35) {
-            lines.push(`${indent}if ${C ? "" : "not "}${rName(B)} then ${rName(A)} = ${rName(B)} end`);
-          } else if (op === 36 || op === 37) {
-            let callTarget = rName(A);
-            let startArg = 1;
-            if (selfMethods.has(A)) {
-              callTarget = selfMethods.get(A);
-              selfMethods.delete(A);
-              startArg = 2;
-            }
-            const args = [];
-            if (B === 0) args.push("...");
-            else for (let i = startArg; i < B; i++) args.push(rName(A + i));
-            const callExpr = `${callTarget}(${args.join(", ")})`;
-            if (op === 37) lines.push(`${indent}return ${callExpr}`);
-            else if (C === 1) lines.push(`${indent}${callExpr}`);
-            else if (C === 0) lines.push(`${indent}local ${rName(A)} = ${callExpr}`);
-            else {
-              const rets = [];
-              for (let i = 0; i < C - 1; i++) rets.push(rName(A + i));
-              lines.push(`${indent}local ${rets.join(", ")} = ${callExpr}`);
-            }
-          } else if (op === 38) {
-            if (B === 1) {
-              if (pc < proto.code.length - 1) lines.push(`${indent}return`);
-            } else if (B === 0) {
-              lines.push(`${indent}return ${rName(A)}, ...`);
-            } else {
-              const rets = [];
-              for (let i = 0; i < B - 1; i++) rets.push(rName(A + i));
-              lines.push(`${indent}return ${rets.join(", ")}`);
-            }
-          } else if (op === 40) {
-            lines.push(`${indent}for ${rName(A + 3)} = ${rName(A)}, ${rName(A + 1)}, ${rName(A + 2)} do`);
-          } else if (op === 39) {
-            lines.push(`${indent}end`);
-          } else if (op === 41) {
-            const vars = [];
-            for (let i = 1; i <= C; i++) vars.push(rName(A + 2 + i));
-            lines.push(`${indent}for ${vars.join(", ")} in ${rName(A)}(${rName(A + 1)}, ${rName(A + 2)}) do`);
-          } else if (op === 42) {
-            lines.push(`${indent}end`);
-          } else if (op === 43) {
-            const items = [];
-            for (let i = 1; i <= B; i++) items.push(rName(A + i));
-            lines.push(`${indent}-- SETLIST ${rName(A)} = { ${items.join(", ")} }`);
-          } else if (op === 44) {
-            const child = proto.protos[Bx];
-            if (child) {
-              const params = [];
-              for (let p = 0; p < child.numParams; p++) {
-                params.push(child.locVars[p] && isValidLuaIdent(child.locVars[p].name) ? child.locVars[p].name : `arg${p + 1}`);
-              }
-              if (child.isVararg) params.push("...");
-              lines.push(`${indent}local ${rName(A)} = function(${params.join(", ")})`);
-              lines.push(reconstructProto(child, indent + "  "));
-              lines.push(`${indent}end`);
-            }
-          } else if (op === 45) {
-            lines.push(`${indent}local ${rName(A)} = ...`);
-          }
+          const { op, A, B, C, Bx, sBx, Ax } = decIns(proto.code[pc]);
+          const [nm, mode] = OPCODES[op] || [`OP_${op}`, "ABC"];
+          const ln = pc < proto.lineInfo.length ? proto.lineInfo[pc] : 0;
+          const args = mode === "ABC" ? `${A} ${B} ${C}` : mode === "ABx" ? `${A} ${Bx}` : mode === "AsBx" ? `${A} ${sBx}` : `${Ax}`;
+          let cmt = "";
+          if (proto.patchedPcs && proto.patchedPcs.has(pc)) cmt = "[NOP Dead-Code]";
+          else if (op === 1) cmt = fmtConst(proto.constants[Bx]);
+          else if (op === 5 || op === 9) cmt = up(B);
+          else if (op === 6) cmt = `${up(B)}[${rk(C)}]`;
+          else if (op === 8) cmt = `${up(A)}[${rk(B)}] = ${rk(C)}`;
+          else if (op === 7 || op === 12) cmt = `R${B}[${rk(C)}]`;
+          else if (op === 10) cmt = `R${A}[${rk(B)}] = ${rk(C)}`;
+          else if (op === 30 || op === 39 || op === 40 || op === 42) cmt = `-> PC ${pc + 1 + sBx}`;
+          else if (op === 44) cmt = `proto #${proto.protos[Bx] ? proto.protos[Bx].id : Bx}`;
+          lines.push(`  [${String(pc).padStart(4," ")}] L${String(ln).padStart(4," ")}  ${nm.padEnd(9," ")} ${args.padEnd(13," ")}${cmt ? " ; " + cmt : ""}`);
         }
         return lines.join("\n");
       }
 
       /* =========================================================================
-         Alat Collapse MULTRET (Exact Port)
+         6. MESIN DEKOMPILER LUA 5.3 v3 (CFG + LIVENESS/DEF-USE + AST)
          ========================================================================= */
-      function collapseMultiretChains(luaText) {
-        let res = luaText.replace(/^((?:L\d+_\d+,\s*){4,}L\d+_\d+)\s*=/gm, (m, g1) => {
-          const parts = g1.split(",").map(p => p.trim());
-          return (parts.length >= 5 ? parts[0] : g1) + " =";
-        });
-        res = res.replace(/\(((?:L\d+_\d+,\s*){4,}L\d+_\d+)\)/g, (m, g1) => {
-          const parts = g1.split(",").map(p => p.trim());
-          if (parts.length >= 5 && parts.every(p => /^L\d+_\d+$/.test(p))) return "(" + parts[parts.length - 1] + ")";
-          return m;
-        });
-        return res;
+      const BIN_PREC = {
+        "or": 1, "and": 2,
+        "==": 3, "~=": 3, "<": 3, "<=": 3, ">": 3, ">=": 3,
+        "|": 4, "~": 5, "&": 6, "<<": 7, ">>": 7,
+        "..": 8, "+": 9, "-": 9, "*": 10, "/": 10, "//": 10, "%": 10, "^": 12
+      };
+
+      const E = {
+        lit: (val, rawStr = null) => ({ kind: "lit", val, rawStr, prec: 15, pure: true }),
+        ident: (name, isEnv = false) => ({ kind: "ident", name, isEnv, prec: 15, pure: true }),
+        index: (obj, key, isConstKey = false) => ({ kind: "index", obj, key, isConstKey, prec: 14, pure: obj.pure && key.pure }),
+        unary: (op, arg) => ({ kind: "unary", op, arg, prec: 11, pure: arg.pure }),
+        binary: (op, left, right) => ({ kind: "binary", op, left, right, prec: BIN_PREC[op] || 9, pure: left.pure && right.pure }),
+        concat: (parts) => ({ kind: "concat", parts, prec: 8, pure: parts.every(p => p.pure) }),
+        call: (callee, args, isMethod = false, methodName = "") => ({ kind: "call", callee, args, isMethod, methodName, prec: 14, pure: false }),
+        table: (arrayEntries = [], hashEntries = []) => ({ kind: "table", arrayEntries, hashEntries, prec: 15, pure: false }),
+        func: (params, isVararg, bodyStmts) => ({ kind: "func", params, isVararg, bodyStmts, prec: 15, pure: false }),
+        vararg: () => ({ kind: "vararg", prec: 15, pure: true })
+      };
+
+      function isAlwaysTruthy(e) {
+        if (!e) return false;
+        if (e.kind === "lit") return e.val !== "nil" && e.val !== "false";
+        if (e.kind === "concat" || e.kind === "table" || e.kind === "func") return true;
+        return false;
       }
 
-      /* =========================================================================
-         UI Rendering & Event Handlers
-         ========================================================================= */
-      const luaInput = document.getElementById("luaInput");
-      const fileInput = document.getElementById("fileInput");
-      const dropzone = document.getElementById("dropzone");
-      const fileMeta = document.getElementById("fileMeta");
-      const decryptBtn = document.getElementById("decryptBtn");
-      const loadDefaultBtn = document.getElementById("loadDefaultBtn");
-      const clearBtn = document.getElementById("clearBtn");
-      const statusBanner = document.getElementById("statusBanner");
-      const layersTrack = document.getElementById("layersTrack");
-      const layerSummaryBadge = document.getElementById("layerSummaryBadge");
-      const sourceQualityBadge = document.getElementById("sourceQualityBadge");
-      const luaInfoLabel = document.getElementById("luaInfoLabel");
-      const luaOutput = document.getElementById("luaOutput");
-      const disasmOutput = document.getElementById("disasmOutput");
-      const constSearch = document.getElementById("constSearch");
-      const constTableBody = document.getElementById("constTableBody");
-      const constStatsLabel = document.getElementById("constStatsLabel");
-      const hexDumpOutput = document.getElementById("hexDumpOutput");
-      const luacMetaLabel = document.getElementById("luacMetaLabel");
-      const copyLuaBtn = document.getElementById("copyLuaBtn");
-      const downloadLuaBtn = document.getElementById("downloadLuaBtn");
-      const copyDisasmBtn = document.getElementById("copyDisasmBtn");
-      const downloadCleanLuacBtn = document.getElementById("downloadCleanLuacBtn");
-
-      const API_PATTERN = /(luajava|import|service|http:|https:|android\.|java\.|com\.|speak|toast|activity|require|loadstring|Inflater|Base64)/i;
-
-      function setStatus(type, msg) {
-        statusBanner.className = "status-banner" + (type ? " " + type : "");
-        statusBanner.textContent = msg;
-      }
-
-      function renderLayers(history) {
-        layerSummaryBadge.textContent = `${history.length} Lapisan`;
-        layersTrack.innerHTML = "";
-        if (history.length === 0) {
-          layersTrack.innerHTML = '<div class="file-meta">Belum ada lapisan yang diproses.</div>';
-          return;
+      function invertCond(expr) {
+        if (!expr) return E.lit("true");
+        if (expr.kind === "unary" && expr.op === "not ") return expr.arg;
+        if (expr.kind === "binary") {
+          const inv = { "==": "~=", "~=": "==", "<": ">=", ">=": "<", "<=": ">", ">": "<=" };
+          if (inv[expr.op]) return E.binary(inv[expr.op], expr.left, expr.right);
+          if (expr.op === "and") return E.binary("or", invertCond(expr.left), invertCond(expr.right));
+          if (expr.op === "or") return E.binary("and", invertCond(expr.left), invertCond(expr.right));
         }
-        history.forEach(item => {
-          const card = document.createElement("div");
-          card.className = "layer-card";
+        return E.unary("not ", expr);
+      }
 
-          const head = document.createElement("div");
-          head.className = "layer-card-head";
-          const title = document.createElement("span");
-          title.className = "layer-title";
-          title.textContent = item.label;
-          head.appendChild(title);
-
-          if (item.bytes) {
-            const dlBtn = document.createElement("button");
-            dlBtn.type = "button";
-            dlBtn.className = "btn btn-sm";
-            dlBtn.textContent = "Unduh .luac";
-            dlBtn.addEventListener("click", () => {
-              triggerDownload(new Blob([item.bytes], { type: "application/octet-stream" }), `layer_${item.index}_clean.luac`);
-              showToast(`Mengunduh layer_${item.index}_clean.luac`);
-            });
-            head.appendChild(dlBtn);
+      function renderExpr(expr, indent = "", parentPrec = 0) {
+        if (!expr) return "nil";
+        const wrap = (s, p) => (p < parentPrec ? `(${s})` : s);
+        switch (expr.kind) {
+          case "lit": return expr.val;
+          case "ident": return expr.name;
+          case "vararg": return "...";
+          case "index": {
+            if (expr.obj.kind === "ident" && expr.obj.isEnv && expr.isConstKey && isValidIdent(expr.key.rawStr)) {
+              return expr.key.rawStr;
+            }
+            const o = renderExpr(expr.obj, indent, 14);
+            if (expr.isConstKey && isValidIdent(expr.key.rawStr)) return `${o}.${expr.key.rawStr}`;
+            return `${o}[${renderExpr(expr.key, indent, 0)}]`;
           }
-
-          const meta = document.createElement("div");
-          meta.className = "layer-meta";
-          meta.textContent = item.note;
-
-          card.append(head, meta);
-          layersTrack.appendChild(card);
-        });
-      }
-
-      function renderConstants(filter = "") {
-        const q = filter.trim().toLowerCase();
-        const filtered = state.allConstants.filter(item =>
-          !q ||
-          item.value.toLowerCase().includes(q) ||
-          item.kind.toLowerCase().includes(q) ||
-          item.func.toLowerCase().includes(q)
-        );
-        const apiHits = filtered.filter(i => API_PATTERN.test(i.value)).length;
-        constStatsLabel.textContent = `${filtered.length} dari ${state.allConstants.length} item (${apiHits} sorotan API/URL)`;
-        constTableBody.innerHTML = "";
-
-        if (filtered.length === 0) {
-          constTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Tidak ada konstanta yang cocok.</td></tr>';
-          return;
-        }
-
-        const frag = document.createDocumentFragment();
-        filtered.forEach((item, idx) => {
-          const tr = document.createElement("tr");
-          const isApi = API_PATTERN.test(item.value);
-          if (isApi) tr.className = "api-highlight";
-
-          const td1 = document.createElement("td");
-          td1.textContent = String(idx + 1);
-
-          const td2 = document.createElement("td");
-          const b = document.createElement("span");
-          b.className = isApi ? "badge badge-purple" : "badge";
-          b.textContent = isApi ? `${item.kind} ★` : item.kind;
-          td2.appendChild(b);
-
-          const td3 = document.createElement("td");
-          td3.className = "mono";
-          td3.textContent = item.func;
-
-          const td4 = document.createElement("td");
-          td4.className = "mono";
-          td4.textContent = item.value;
-
-          tr.append(td1, td2, td3, td4);
-          frag.appendChild(tr);
-        });
-        constTableBody.appendChild(frag);
-      }
-
-      async function executeDecrypt() {
-        const inputStr = state.rawLatin1Input !== null ? state.rawLatin1Input : luaInput.value;
-        if (!inputStr || !inputStr.trim()) {
-          setStatus("warning", "Silakan unggah file atau tempel payload terlebih dahulu.");
-          return;
-        }
-
-        decryptBtn.disabled = true;
-        setStatus("", "Menjalankan dekripsi multi-layer rekursif...");
-
-        try {
-          const { history, currentParsed, finalPlainLua } = await runRecursiveDecryption(inputStr);
-          state.layerHistory = history;
-          state.finalLuacBytes = currentParsed ? currentParsed.luacBytes : null;
-          state.allConstants = currentParsed ? currentParsed.allConstants : [];
-
-          renderLayers(history);
-          renderConstants(constSearch.value);
-
-          if (finalPlainLua !== null) {
-            state.finalLuaText = finalPlainLua;
-            sourceQualityBadge.className = "badge badge-success";
-            sourceQualityBadge.textContent = "Kode Sumber Asli Terbuka 100%";
-            luaInfoLabel.textContent = "Kode sumber Lua asli berhasil diekstrak tanpa perlu dekompilasi tambahan.";
-          } else if (currentParsed) {
-            state.finalLuaText =
-              `-- Rekonstruksi Lua 5.3 Lapisan Terdalam (${currentParsed.funcCount} fungsi, ${currentParsed.luacBytes.length} byte)\n` +
-              `-- Untuk dekompilasi struktural penuh, unduh decrypted_clean.luac pada tab Bytecode.\n\n` +
-              reconstructProto(currentParsed.rootProto, "");
-            sourceQualityBadge.className = "badge";
-            sourceQualityBadge.textContent = `Bytecode Lua 5.3 Bersih (${currentParsed.funcCount} fungsi)`;
-            luaInfoLabel.textContent = "Hasil rekonstruksi Lua 5.3 dari bytecode lapisan terdalam.";
+          case "unary": return wrap(`${expr.op}${renderExpr(expr.arg, indent, 11)}`, 11);
+          case "binary": {
+            const p = expr.prec;
+            const l = renderExpr(expr.left, indent, p);
+            const r = renderExpr(expr.right, indent, (expr.op === "^" || expr.op === "..") ? p : p + 1);
+            return wrap(`${l} ${expr.op} ${r}`, p);
           }
+          case "concat": return wrap(expr.parts.map(pt => renderExpr(pt, indent, 8)).join(" .. "), 8);
+          case "call": {
+            const argsStr = expr.args.map(a => renderExpr(a, indent, 0)).join(", ");
+            if (expr.isMethod) return `${renderExpr(expr.callee, indent, 14)}:${expr.methodName}(${argsStr})`;
+            return `${renderExpr(expr.callee, indent, 14)}(${argsStr})`;
+          }
+          case "table": {
+            const all = [
+              ...expr.arrayEntries.map(v => ({ key: null, val: v })),
+              ...expr.hashEntries
+            ];
+            if (!all.length) return "{}";
+            const multiline = all.length > 2 || all.some(e => e.val.kind === "table" || e.val.kind === "func");
+            if (!multiline) {
+              return `{ ${all.map(e => e.key ? `${e.key} = ${renderExpr(e.val, indent, 0)}` : renderExpr(e.val, indent, 0)).join(", ")} }`;
+            }
+            const ii = indent + "  ";
+            const items = all.map(e => e.key ? `${ii}${e.key} = ${renderExpr(e.val, ii, 0)}` : `${ii}${renderExpr(e.val, ii, 0)}`);
+            return `{\n${items.join(",\n")}\n${indent}}`;
+          }
+          case "func": {
+            const pList = [...expr.params];
+            if (expr.isVararg) pList.push("...");
+            if (!expr.bodyStmts.length) return `function(${pList.join(", ")}) end`;
+            const body = renderStmts(expr.bodyStmts, indent + "  ");
+            return `function(${pList.join(", ")})\n${body}\n${indent}end`;
+          }
+          default: return "nil";
+        }
+      }
 
-          luaOutput.textContent = state.finalLuaText || "-- Tidak ada output.";
-          state.finalDisasm = currentParsed ? disassembleProto(currentParsed.rootProto) : "; Output akhir berupa teks sumber asli (bukan bytecode).";
-          disasmOutput.textContent = state.finalDisasm;
+      function renderStmts(stmts, indent = "") {
+        const lines = [];
+        for (const st of stmts) {
+          if (st.kind === "local") {
+            if (st.expr === null) lines.push(`${indent}local ${st.names.join(", ")}`);
+            else if (st.names.length === 1 && st.expr.kind === "func") {
+              const pList = [...st.expr.params];
+              if (st.expr.isVararg) pList.push("...");
+              lines.push(`${indent}local function ${st.names[0]}(${pList.join(", ")})`);
+              if (st.expr.bodyStmts.length) lines.push(renderStmts(st.expr.bodyStmts, indent + "  "));
+              lines.push(`${indent}end`);
+            } else {
+              lines.push(`${indent}local ${st.names.join(", ")} = ${renderExpr(st.expr, indent, 0)}`);
+            }
+          } else if (st.kind === "assign") {
+            lines.push(`${indent}${st.lhs} = ${renderExpr(st.expr, indent, 0)}`);
+          } else if (st.kind === "expr") {
+            lines.push(`${indent}${renderExpr(st.expr, indent, 0)}`);
+          } else if (st.kind === "return") {
+            if (!st.exprs.length) lines.push(`${indent}return`);
+            else lines.push(`${indent}return ${st.exprs.map(e => renderExpr(e, indent, 0)).join(", ")}`);
+          } else if (st.kind === "break") {
+            lines.push(`${indent}break`);
+          } else if (st.kind === "if") {
+            lines.push(`${indent}if ${renderExpr(st.cond, indent, 0)} then`);
+            if (st.thenStmts.length) lines.push(renderStmts(st.thenStmts, indent + "  "));
+            for (const ei of (st.elseifs || [])) {
+              lines.push(`${indent}elseif ${renderExpr(ei.cond, indent, 0)} then`);
+              if (ei.stmts.length) lines.push(renderStmts(ei.stmts, indent + "  "));
+            }
+            if (st.elseStmts && st.elseStmts.length) {
+              lines.push(`${indent}else`);
+              lines.push(renderStmts(st.elseStmts, indent + "  "));
+            }
+            lines.push(`${indent}end`);
+          } else if (st.kind === "while") {
+            lines.push(`${indent}while ${renderExpr(st.cond, indent, 0)} do`);
+            if (st.bodyStmts.length) lines.push(renderStmts(st.bodyStmts, indent + "  "));
+            lines.push(`${indent}end`);
+          } else if (st.kind === "forin") {
+            lines.push(`${indent}for ${st.vars.join(", ")} in ${renderExpr(st.iterExpr, indent, 0)} do`);
+            if (st.bodyStmts.length) lines.push(renderStmts(st.bodyStmts, indent + "  "));
+            lines.push(`${indent}end`);
+          } else if (st.kind === "fornum") {
+            const sp = st.step && renderExpr(st.step) !== "1" ? `, ${renderExpr(st.step, indent, 0)}` : "";
+            lines.push(`${indent}for ${st.varName} = ${renderExpr(st.init, indent, 0)}, ${renderExpr(st.limit, indent, 0)}${sp} do`);
+            if (st.bodyStmts.length) lines.push(renderStmts(st.bodyStmts, indent + "  "));
+            lines.push(`${indent}end`);
+          }
+        }
+        return lines.join("\n");
+      }
 
-          if (state.finalLuacBytes) {
-            hexDumpOutput.textContent = buildHexDump(state.finalLuacBytes, 512);
-            luacMetaLabel.textContent = `Ukuran: ${state.finalLuacBytes.length.toLocaleString("id-ID")} byte | Header: 1B 4C 75 61 53 (Lua 5.3 Valid)`;
-            downloadCleanLuacBtn.disabled = false;
+      /* TAHAP 1: Analisis CFG & Def-Use / Liveness */
+      function analyzeProtoCFG(proto) {
+        const code = proto.code, nc = code.length;
+        const leaders = new Set([0]);
+        const backEdges = new Map(); // headerPc -> maxBackPc
+        const tforMap = new Map(); // jmpPc -> { tforcallPc, tforloopPc, baseReg, numVars }
+
+        for (let pc = 0; pc < nc; pc++) {
+          const ins = decIns(code[pc]);
+          const { op, A, sBx } = ins;
+          if (op === 30) {
+            const target = pc + 1 + sBx;
+            leaders.add(target);
+            leaders.add(pc + 1);
+            if (sBx < 0) {
+              if (!backEdges.has(target) || pc > backEdges.get(target)) backEdges.set(target, pc);
+            } else if (target < nc && (code[target] & 0x3f) === 41 && target + 1 < nc && (code[target + 1] & 0x3f) === 42) {
+              const tfc = decIns(code[target]);
+              tforMap.set(pc, { tforcallPc: target, tforloopPc: target + 1, baseReg: tfc.A, numVars: tfc.C });
+            }
+          } else if (op === 39 || op === 40 || op === 42) {
+            leaders.add(pc + 1 + sBx);
+            leaders.add(pc + 1);
+          } else if (op === 31 || op === 32 || op === 33 || op === 34 || op === 35) {
+            leaders.add(pc + 1);
+            leaders.add(pc + 2);
+          }
+        }
+
+        // Petakan setiap PC ke ID Basic Block
+        const sortedLeaders = Array.from(leaders).filter(x => x >= 0 && x < nc).sort((a, b) => a - b);
+        const bbOf = new Int32Array(nc);
+        let curBB = 0;
+        for (let pc = 0; pc < nc; pc++) {
+          if (curBB + 1 < sortedLeaders.length && pc >= sortedLeaders[curBB + 1]) curBB++;
+          bbOf[pc] = curBB;
+        }
+
+        // Hitung register yang di-capture oleh closure anak
+        const capturedRegs = new Set();
+        for (const child of proto.protos) {
+          for (const uv of child.upvalues) if (uv.instack === 1) capturedRegs.add(uv.idx);
+        }
+
+        // Kumpulkan semua pembacaan & penulisan register per PC
+        const readsAt = Array.from({ length: nc }, () => []);
+        const writesAt = Array.from({ length: nc }, () => []);
+        const hasSideEffect = new Uint8Array(nc);
+        const mutatedTableRegs = new Set();
+
+        for (let pc = 0; pc < nc; pc++) {
+          if (code[pc] === 0x00000000) continue;
+          const { op, A, B, C } = decIns(code[pc]);
+          const addR = (r) => { if (r >= 0 && r < 256) readsAt[pc].push(r); };
+          const addW = (r) => { if (r >= 0 && r < 256) writesAt[pc].push(r); };
+
+          if (op === 0) { addR(B); addW(A); }
+          else if (op === 1 || op === 2 || op === 3 || op === 5) { addW(A); }
+          else if (op === 4) { for (let r = A; r <= A + B; r++) addW(r); }
+          else if (op === 6) { addR(C); addW(A); }
+          else if (op === 7) { addR(B); addR(C); addW(A); }
+          else if (op === 8) { addR(B); addR(C); hasSideEffect[pc] = 1; }
+          else if (op === 9) { addR(A); hasSideEffect[pc] = 1; }
+          else if (op === 10) { addR(A); addR(B); addR(C); hasSideEffect[pc] = 1; }
+          else if (op === 11) { addW(A); }
+          else if (op === 12) { addR(B); addR(C); addW(A); addW(A + 1); }
+          else if (op >= 13 && op <= 24) { addR(B); addR(C); addW(A); }
+          else if (op >= 25 && op <= 28) { addR(B); addW(A); }
+          else if (op === 29) { for (let r = B; r <= C; r++) addR(r); addW(A); }
+          else if (op === 31 || op === 32 || op === 33) { addR(B); addR(C); }
+          else if (op === 34) { addR(A); }
+          else if (op === 35) { addR(B); addW(A); }
+          else if (op === 36 || op === 37) {
+            addR(A);
+            if (B > 1) for (let i = 1; i < B; i++) addR(A + i);
+            if (op === 36 && C >= 2) for (let i = 0; i < C - 1; i++) addW(A + i);
+            else if (op === 36 && C === 0) addW(A);
+            hasSideEffect[pc] = 1;
+          } else if (op === 38) {
+            if (B > 1) for (let i = 0; i < B - 1; i++) addR(A + i);
+            hasSideEffect[pc] = 1;
+          } else if (op === 40) { addR(A); addR(A + 1); addR(A + 2); addW(A + 3); }
+          else if (op === 41) { addR(A); addR(A + 1); addR(A + 2); for (let i = 1; i <= C; i++) addW(A + 2 + i); }
+          else if (op === 43) { addR(A); if (B > 0) for (let i = 1; i <= B; i++) addR(A + i); hasSideEffect[pc] = 1; }
+          else if (op === 44) { addW(A); }
+          else if (op === 45) { addW(A); }
+        }
+
+        // Analisis pemakaian per definisi (defPc -> { useCount, lastUsePc, crossBlock, clobbered })
+        const defInfo = new Map(); // key `${pc}:${reg}`
+        const mustBeLocalRegs = new Set(capturedRegs);
+        for (let p = 0; p < proto.numParams; p++) mustBeLocalRegs.add(p);
+
+        // Cek register yang dimodifikasi di dalam loop atau dipakai lintas blok
+        for (let pc = 0; pc < nc; pc++) {
+          const ins = decIns(code[pc]);
+          for (const r of writesAt[pc]) {
+            let useCount = 0, lastUsePc = -1, crossBlock = false, mutatedAfterUse = false;
+            const defBB = bbOf[pc];
+            const srcRegs = new Set(readsAt[pc]);
+            let srcClobbered = false, sideEffectBetween = false;
+
+            for (let j = pc + 1; j < nc; j++) {
+              const jIns = decIns(code[j]);
+              if (readsAt[j].includes(r)) {
+                useCount++;
+                lastUsePc = j;
+                if (bbOf[j] !== defBB) crossBlock = true;
+                if (jIns.op === 10 && jIns.A === r && (bbOf[j] !== defBB || useCount > 1)) {
+                  mutatedTableRegs.add(r);
+                  mutatedAfterUse = true;
+                }
+              }
+              if (writesAt[j].includes(r)) break; // di-redefine
+              if (useCount === 0) {
+                for (const sr of srcRegs) if (writesAt[j].includes(sr)) srcClobbered = true;
+                if (hasSideEffect[j] && hasSideEffect[pc]) {
+                  // Boleh jika j adalah CALL/SETLIST/SETTABLE yang mengonsumsi r
+                  const consumesR = readsAt[j].includes(r);
+                  if (!consumesR) sideEffectBetween = true;
+                }
+              }
+            }
+
+            // Jika r adalah target TESTSET atau ditulis di lebih dari 1 PC dalam loop, wajib local
+            if (ins.op === 35 || crossBlock || useCount > 1 || mutatedAfterUse) {
+              mustBeLocalRegs.add(r);
+            }
+            defInfo.set(`${pc}:${r}`, { useCount, lastUsePc, crossBlock, srcClobbered, sideEffectBetween });
+          }
+        }
+
+        // Tandai register target dari diamond-with-shortcut (TEST/TESTSET C=1; JMP)
+        for (let pc = 0; pc + 1 < nc; pc++) {
+          const ins = decIns(code[pc]), nxt = decIns(code[pc + 1]);
+          if ((ins.op === 34 || ins.op === 35) && ins.C === 1 && nxt.op === 30 && nxt.sBx > 0) {
+            mustBeLocalRegs.add(ins.A);
+          }
+        }
+
+        return { bbOf, backEdges, tforMap, capturedRegs, mustBeLocalRegs, mutatedTableRegs, defInfo };
+      }
+
+      /* TAHAP 2: Penamaan Simbol Cerdas Tanpa Shadowing */
+      function collectDescendantUpvalNames(proto, parentRegs, parentUpvals, outSet) {
+        for (const uv of proto.upvalues) {
+          if (uv.name && isValidIdent(uv.name)) outSet.add(uv.name);
+        }
+        for (const c of proto.constants) {
+          if (c.type === "string" && isValidIdent(c.value)) outSet.add(c.value);
+        }
+      }
+
+      function inferSmartName(expr, fallback, forbidden, usedNames, smartOn) {
+        if (!smartOn) {
+          let nm = fallback;
+          let idx = 2;
+          while (forbidden.has(nm) || usedNames.has(nm) || LUA_KEYWORDS.has(nm)) nm = `${fallback}_${idx++}`;
+          usedNames.add(nm);
+          return nm;
+        }
+        let cand = null;
+        if (expr) {
+          const s = renderExpr(expr, "", 0);
+          if (/^require\("cjson"\)/.test(s)) cand = "cjson";
+          else if (/^package\.searchpath/.test(s)) cand = "scriptPath";
+          else if (/^LuaDialog\(/.test(s)) cand = "dialog";
+          else if (/^ArrayList\(/.test(s)) cand = "list";
+          else if (/DOWNLOAD_SERVICE/.test(s)) cand = "dm";
+          else if (/DownloadManager\.Request/.test(s)) cand = "request";
+          else if (/\.enqueue\(/.test(s)) cand = "downloadId";
+          else if (/^Ticker\(/.test(s)) cand = "ticker";
+          else if (/DownloadManager\.Query/.test(s)) cand = "query";
+          else if (/\.query\(/.test(s)) cand = "cursor";
+          else if (/COLUMN_STATUS/.test(s)) cand = "status";
+          else if (/COLUMN_BYTES_DOWNLOADED/.test(s)) cand = "downloaded";
+          else if (/COLUMN_TOTAL_SIZE/.test(s)) cand = "total";
+          else if (/math\.floor\(/.test(s)) cand = "percent";
+          else if (/^FileInputStream/.test(s)) cand = "fis";
+          else if (/^FileOutputStream/.test(s)) cand = "fos";
+          else if (/^byte\[/.test(s)) cand = "buffer";
+          else if (/^File\(/.test(s)) cand = "fileObj";
+          else if (/^io\.open\(/.test(s)) cand = "file";
+          else if (/getPackageInfo/.test(s)) cand = "installedVersion";
+          else if (/getUserName/.test(s)) cand = "userName";
+          else if (/^string\.format\(/.test(s)) cand = "message";
+          else if (/api\.telegram\.org/.test(s)) cand = "url";
+          else if (/\.lower\(\)/.test(s)) cand = "lowerName";
+          else if (/^\{/.test(s)) cand = "tbl";
+          else if (expr.kind === "lit" && /^"https?:\/\//.test(expr.val)) cand = "url";
+          else if (expr.kind === "func") cand = "fn";
+        }
+        const base = (cand && isValidIdent(cand)) ? cand : fallback;
+        let nm = base, n = 2;
+        while (forbidden.has(nm) || usedNames.has(nm) || LUA_KEYWORDS.has(nm)) nm = `${base}${n++}`;
+        usedNames.add(nm);
+        return nm;
+      }
+
+      function inferCallbackParams(calleeStr, numParams, smartOn) {
+        if (!smartOn) return Array.from({ length: numParams }, (_, i) => `arg${i + 1}`);
+        if (/Http\.get/.test(calleeStr) && numParams === 2) return ["code", "content"];
+        if (/setOnItemClickListener/.test(calleeStr) && numParams === 4) return ["parent", "view", "position", "id"];
+        return Array.from({ length: numParams }, (_, i) => `arg${i + 1}`);
+      }
+
+      /* TAHAP 3 & 4: Dekompiler Struktural + Optimasi AST */
+      function decompileProto(proto, parentCtx = null, smartOn = true, paramHints = null) {
+        const code = proto.code, nc = code.length;
+        const cfg = analyzeProtoCFG(proto);
+
+        // Selesaikan upvalues dari induk
+        const upvals = [];
+        const forbidden = new Set();
+        for (let i = 0; i < proto.upvalues.length; i++) {
+          const uv = proto.upvalues[i];
+          let e;
+          if (proto.id === 0 && i === 0) e = E.ident("_ENV", true);
+          else if (parentCtx) {
+            if (uv.instack === 1 && parentCtx.localVars.has(uv.idx)) e = parentCtx.localVars.get(uv.idx);
+            else if (uv.instack === 1 && parentCtx.regs[uv.idx]) e = parentCtx.regs[uv.idx];
+            else if (uv.instack === 0 && parentCtx.upvals[uv.idx]) e = parentCtx.upvals[uv.idx];
+            else e = E.ident((uv.name && isValidIdent(uv.name)) ? uv.name : `upval_${i}`, uv.name === "_ENV");
           } else {
-            hexDumpOutput.textContent = "-- Tidak ada bytecode .luac pada lapisan akhir.";
-            downloadCleanLuacBtn.disabled = true;
+            e = E.ident((uv.name && isValidIdent(uv.name)) ? uv.name : (i === 0 ? "_ENV" : `upval_${i}`), i === 0 || uv.name === "_ENV");
           }
-
-          copyLuaBtn.disabled = !state.finalLuaText;
-          downloadLuaBtn.disabled = !state.finalLuaText;
-          copyDisasmBtn.disabled = !currentParsed;
-
-          setStatus("success", `Selesai! Berhasil membongkar ${history.length} lapisan secara rekursif.`);
-        } catch (err) {
-          setStatus("error", `Gagal mendekripsi: ${err.message}`);
-        } finally {
-          decryptBtn.disabled = false;
+          upvals.push(e);
+          if (!e.isEnv) forbidden.add(e.name);
         }
-      }
-
-      async function handleFileLoad(file) {
-        if (!file) return;
-        try {
-          const bytes = new Uint8Array(await file.arrayBuffer());
-          const latin1 = bytesToLatin1(bytes);
-          state.rawLatin1Input = latin1;
-          state.fileName = file.name.replace(/\.[^.]+$/, "") || "decrypted";
-          luaInput.value = latin1;
-          fileMeta.textContent = `File dimuat: ${file.name} (${bytes.length.toLocaleString("id-ID")} byte mentah).`;
-          await executeDecrypt();
-        } catch (err) {
-          setStatus("error", `Gagal membaca file: ${err.message}`);
+        if (parentCtx && parentCtx.forbidden) {
+          for (const f of parentCtx.forbidden) forbidden.add(f);
         }
-      }
 
-      fileInput.addEventListener("change", (e) => handleFileLoad(e.target.files[0]));
-      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
-      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-      dropzone.addEventListener("drop", (e) => {
-        e.preventDefault();
-        dropzone.classList.remove("dragover");
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFileLoad(e.dataTransfer.files[0]);
-      });
+        const usedNames = new Set();
+        const params = [];
+        const localVars = new Map();
+        const declaredRegs = new Set();
 
-      luaInput.addEventListener("input", () => { state.rawLatin1Input = null; });
-      decryptBtn.addEventListener("click", executeDecrypt);
+        for (let p = 0; p < proto.numParams; p++) {
+          const dbgName = proto.locVars[p] && isValidIdent(proto.locVars[p].name) && !/^[LA]\d+_\d+$/.test(proto.locVars[p].name)
+            ? proto.locVars[p].name : null;
+          const base = dbgName || (paramHints && paramHints[p]) || `arg${p + 1}`;
+          let nm = base, k = 2;
+          while (forbidden.has(nm) || usedNames.has(nm) || LUA_KEYWORDS.has(nm)) nm = `${base}_${k++}`;
+          usedNames.add(nm);
+          params.push(nm);
+          localVars.set(p, E.ident(nm, false));
+          declaredRegs.add(p);
+        }
 
-      loadDefaultBtn.addEventListener("click", () => {
-        state.rawLatin1Input = null;
-        state.fileName = "layer2_payload";
-        luaInput.value = DEFAULT_PAYLOAD;
-        fileMeta.textContent = "Payload Lapisan 2 bawaan dimuat.";
-        executeDecrypt();
-      });
+        const constExpr = (idx) => {
+          const c = proto.constants[idx];
+          if (!c || c.type === "nil") return E.lit("nil");
+          if (c.type === "boolean") return E.lit(c.value ? "true" : "false");
+          if (c.type === "number" || c.type === "integer") return E.lit(String(c.value));
+          if (c.type === "string") return E.lit(escapeLuaStr(c.value), c.value);
+          return E.lit("nil");
+        };
 
-      clearBtn.addEventListener("click", () => {
-        state.rawLatin1Input = null;
-        state.layerHistory = [];
-        state.finalLuacBytes = null;
-        state.finalLuaText = "";
-        state.finalDisasm = "";
-        state.allConstants = [];
-        fileInput.value = "";
-        luaInput.value = "";
-        fileMeta.textContent = "Form dibersihkan.";
-        renderLayers([]);
-        renderConstants("");
-        luaOutput.textContent = "-- Hasil kode sumber Lua akan muncul di sini.";
-        disasmOutput.textContent = "; Disassembly bytecode Lua 5.3 akan muncul di sini.";
-        hexDumpOutput.textContent = "-- Hex dump akan muncul di sini.";
-        copyLuaBtn.disabled = true;
-        downloadLuaBtn.disabled = true;
-        copyDisasmBtn.disabled = true;
-        downloadCleanLuacBtn.disabled = true;
-        setStatus("", "Siap menerima payload baru.");
-      });
+        const isCondOp = (op) => op === 31 || op === 32 || op === 33 || op === 34 || op === 35;
+        let varSeq = 1;
 
-      copyLuaBtn.addEventListener("click", () => copyText(state.finalLuaText));
-      downloadLuaBtn.addEventListener("click", () => {
-        triggerDownload(new Blob([state.finalLuaText], { type: "text/plain;charset=utf-8" }), "decrypted.lua");
-        showToast("Mengunduh decrypted.lua...");
-      });
-      copyDisasmBtn.addEventListener("click", () => copyText(state.finalDisasm));
-      downloadCleanLuacBtn.addEventListener("click", () => {
-        if (!state.finalLuacBytes) return;
-        triggerDownload(new Blob([state.finalLuacBytes], { type: "application/octet-stream" }), "decrypted_clean.luac");
-        showToast("Mengunduh decrypted_clean.luac...");
-      });
-      document.getElementById("copyUnluacCmdBtn").addEventListener("click", () => {
-        copyText(document.getElementById("unluacCmdBox").textContent);
-      });
+        const allocLocal = (r, expr, customName = null) => {
+          if (localVars.has(r)) return localVars.get(r);
+          const fallback = customName || `v${varSeq++}`;
+          const nm = inferSmartName(expr, fallback, forbidden, usedNames, customName ? false : smartOn);
+          const id = E.ident(nm, false);
+          localVars.set(r, id);
+          return id;
+        };
 
-      constSearch.addEventListener("input", () => renderConstants(constSearch.value));
+        // Eksekusi simbolik dengan state register yang di-clone saat masuk cabang
+        const decompileRange = (startPc, endPc, initRegs, loopEndPc = -1, loopStartPc = -1) => {
+          const regs = [...initRegs];
+          const stmts = [];
+          let pc = startPc;
+          let lastMultret = null;
 
-      document.getElementById("collapseBtn").addEventListener("click", () => {
-        const ta = document.getElementById("multiretInput");
-        if (!ta.value.trim()) return showToast("Tempel kode unluac terlebih dahulu.");
-        ta.value = collapseMultiretChains(ta.value);
-        showToast("Rantai MULTRET berhasil diringkas!");
-      });
-      document.getElementById("copyMultiretBtn").addEventListener("click", () => {
-        const v = document.getElementById("multiretInput").value;
-        if (v) copyText(v);
-      });
+          const getReg = (r) => regs[r] || localVars.get(r) || E.ident(`v${r}`, false);
+          const rk = (v) => (v >= 256 ? constExpr(v - 256) : getReg(v));
 
-      // Navigasi Tab
-      const tabBtns = Array.from(document.querySelectorAll('[role="tab"]'));
-      const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
-      tabBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-          tabBtns.forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
-          tabPanels.forEach(p => { p.hidden = p.id !== btn.getAttribute("aria-controls"); });
-        });
-      });
+          const emitDef = (r, expr, defPc, forceLocal = false) => {
+            if (expr && expr.kind === "ident" && expr.isEnv) { regs[r] = expr; return; }
+            const info = cfg.defInfo.get(`${defPc}:${r}`);
+            const isMutTable = expr && expr.kind === "table" && cfg.mutatedTableRegs.has(r);
+            const mustLocal = forceLocal || cfg.mustBeLocalRegs.has(r) || isMutTable ||
+              (info && (info.useCount > 1 || info.crossBlock || info.srcClobbered || info.sideEffectBetween));
 
-      // Auto-load & Auto-decrypt saat halaman selesai dimuat
-      window.addEventListener("DOMContentLoaded", () => {
-        luaInput.value = DEFAULT_PAYLOAD;
-        executeDecrypt();
-      });
-    })();
-  </script>
-</body>
-</html>
+            if (mustLocal) {
+              const isNew = !declaredRegs.has(r);
+              const id = allocLocal(r, expr);
+              declaredRegs.add(r);
+              regs[r] = id;
+              if (isNew) stmts.push({ kind: "local", names: [id.name], expr });
+              else stmts.push({ kind: "assign", lhs: id.name, expr });
+            } else {
+              regs[r] = expr;
+            }
+          };
+
+          const parseCondAt = (cPc) => {
+            if (cPc + 1 >= nc) return null;
+            const ins = decIns(code[cPc]), nxt = decIns(code[cPc + 1]);
+            if (!isCondOp(ins.op) || nxt.op !== 30) return null;
+            const jumpTarget = (cPc + 1) + 1 + nxt.sBx;
+            let cond = null;
+            if (ins.op === 31) cond = E.binary(ins.A === 0 ? "==" : "~=", rk(ins.B), rk(ins.C));
+            else if (ins.op === 32) cond = E.binary(ins.A === 0 ? "<" : ">=", rk(ins.B), rk(ins.C));
+            else if (ins.op === 33) cond = E.binary(ins.A === 0 ? "<=" : ">", rk(ins.B), rk(ins.C));
+            else if (ins.op === 34) cond = ins.C === 0 ? getReg(ins.A) : invertCond(getReg(ins.A));
+            else if (ins.op === 35) cond = ins.C === 0 ? getReg(ins.B) : invertCond(getReg(ins.B));
+            return { cond, jumpTarget, nextPc: cPc + 2, op: ins.op, ins };
+          };
+
+          while (pc < endPc) {
+            if (code[pc] === 0x00000000) { pc++; continue; }
+
+            // While loop header
+            if (cfg.backEdges.has(pc) && pc !== loopStartPc) {
+              const backPc = cfg.backEdges.get(pc);
+              if (backPc < endPc) {
+                const body = decompileRange(pc, backPc, regs, backPc + 1, pc);
+                stmts.push({ kind: "while", cond: E.lit("true"), bodyStmts: body });
+                pc = backPc + 1;
+                continue;
+              }
+            }
+
+            const ins = decIns(code[pc]);
+            const { op, A, B, C, Bx, sBx } = ins;
+
+            // Generic FOR (JMP -> TFORCALL + TFORLOOP)
+            if (op === 30 && cfg.tforMap.has(pc)) {
+              const tf = cfg.tforMap.get(pc);
+              if (tf.tforcallPc < endPc) {
+                const iterExpr = getReg(tf.baseReg);
+                const iterVars = [];
+                for (let k = 1; k <= tf.numVars; k++) {
+                  const r = tf.baseReg + 2 + k;
+                  const hint = tf.numVars === 2 ? (k === 1 ? "_" : "item") : (renderExpr(iterExpr).includes("gmatch") ? "match" : `v${r}`);
+                  const id = allocLocal(r, null, hint);
+                  declaredRegs.add(r);
+                  regs[r] = id;
+                  iterVars.push(id.name);
+                }
+                const body = decompileRange(pc + 1, tf.tforcallPc, regs, tf.tforloopPc + 1, pc + 1);
+                stmts.push({ kind: "forin", vars: iterVars, iterExpr, bodyStmts: body });
+                pc = tf.tforloopPc + 1;
+                continue;
+              }
+            }
+
+            // Forward/Backward JMP
+            if (op === 30) {
+              const target = pc + 1 + sBx;
+              if (loopEndPc !== -1 && target === loopEndPc) stmts.push({ kind: "break" });
+              pc++;
+              continue;
+            }
+
+            // Numeric FOR
+            if (op === 40) {
+              const loopPc = pc + 1 + sBx;
+              const id = allocLocal(A + 3, null, "i");
+              declaredRegs.add(A + 3);
+              regs[A + 3] = id;
+              const body = decompileRange(pc + 1, loopPc, regs, loopPc + 1, pc + 1);
+              stmts.push({ kind: "fornum", varName: id.name, init: getReg(A), limit: getReg(A + 1), step: getReg(A + 2), bodyStmts: body });
+              pc = loopPc + 1;
+              continue;
+            }
+
+            // Conditional Branching + Diamond-with-Shortcut (and/or)
+            if (isCondOp(op)) {
+              const first = parseCondAt(pc);
+              if (first) {
+                const target1 = first.jumpTarget;
+
+                // Cek break keluar dari loop
+                if (loopEndPc !== -1 && target1 === loopEndPc) {
+                  stmts.push({ kind: "if", cond: invertCond(first.cond), thenStmts: [{ kind: "break" }], elseifs: [], elseStmts: [] });
+                  pc = first.nextPc;
+                  continue;
+                }
+
+                // Gabungkan kondisi 'and' berurutan menuju target1
+                let condExpr = first.cond;
+                let curPc = first.nextPc;
+                while (curPc < endPc) {
+                  const nxtC = parseCondAt(curPc);
+                  if (nxtC && nxtC.jumpTarget === target1) {
+                    condExpr = E.binary("and", condExpr, nxtC.cond);
+                    curPc = nxtC.nextPc;
+                  } else break;
+                }
+
+                const bound = Math.min(target1, endPc);
+
+                // Cek Diamond-with-Shortcut: target1-2 adalah TEST/TESTSET C=1 dan target1-1 adalah JMP -> target2
+                if (bound - 2 >= curPc && (code[bound - 1] & 0x3f) === 30) {
+                  const scCond = decIns(code[bound - 2]);
+                  const scJmp = decIns(code[bound - 1]);
+                  const target2 = bound + scJmp.sBx;
+                  if ((scCond.op === 34 || scCond.op === 35) && scCond.C === 1 && scJmp.sBx > 0 && target2 <= endPc) {
+                    const targetReg = scCond.A;
+                    if (!declaredRegs.has(targetReg)) {
+                      const id = allocLocal(targetReg, null);
+                      declaredRegs.add(targetReg);
+                      regs[targetReg] = id;
+                      stmts.push({ kind: "local", names: [id.name], expr: null });
+                    }
+                    const id = localVars.get(targetReg);
+                    const thenStmts = decompileRange(curPc, bound - 2, regs, loopEndPc, loopStartPc);
+                    if (scCond.op === 35) {
+                      thenStmts.push({ kind: "assign", lhs: id.name, expr: getReg(scCond.B) });
+                    }
+                    const fbStmts = decompileRange(bound, target2, regs, loopEndPc, loopStartPc);
+                    stmts.push({ kind: "if", cond: condExpr, thenStmts, elseifs: [], elseStmts: [] });
+                    stmts.push({ kind: "if", cond: invertCond(id), thenStmts: fbStmts, elseifs: [], elseStmts: [] });
+                    pc = target2;
+                    continue;
+                  }
+                }
+
+                // Cek standard if / else
+                let elseStart = -1, elseEnd = -1;
+                if (bound - 1 >= curPc && (code[bound - 1] & 0x3f) === 30) {
+                  const prevOp = bound - 2 >= curPc ? (code[bound - 2] & 0x3f) : -1;
+                  const jmpIns = decIns(code[bound - 1]);
+                  if (!isCondOp(prevOp) && jmpIns.sBx > 0) {
+                    elseStart = bound;
+                    elseEnd = Math.min(bound + jmpIns.sBx, endPc);
+                  }
+                }
+
+                const thenEnd = elseStart !== -1 ? bound - 1 : bound;
+                const thenStmts = decompileRange(curPc, thenEnd, regs, loopEndPc, loopStartPc);
+                const elseStmts = (elseStart !== -1 && elseEnd > elseStart)
+                  ? decompileRange(elseStart, elseEnd, regs, loopEndPc, loopStartPc) : [];
+
+                stmts.push({ kind: "if", cond: condExpr, thenStmts, elseifs: [], elseStmts });
+                pc = elseStart !== -1 ? elseEnd : bound;
+                continue;
+              }
+            }
+
+            // Instruksi Standar
+            if (op === 0) emitDef(A, getReg(B), pc);
+            else if (op === 1) emitDef(A, constExpr(Bx), pc);
+            else if (op === 2) { emitDef(A, constExpr((code[pc + 1] >>> 6) & 0x3ffffff), pc); pc++; }
+            else if (op === 3) { emitDef(A, E.lit(B !== 0 ? "true" : "false"), pc); if (C !== 0) pc++; }
+            else if (op === 4) { for (let r = A; r <= A + B; r++) emitDef(r, E.lit("nil"), pc); }
+            else if (op === 5) emitDef(A, upvals[B] || E.ident(`upval_${B}`), pc);
+            else if (op === 6) emitDef(A, E.index(upvals[B] || E.ident(`upval_${B}`), rk(C), C >= 256), pc);
+            else if (op === 7) emitDef(A, E.index(getReg(B), rk(C), C >= 256), pc);
+            else if (op === 8) {
+              const lhs = renderExpr(E.index(upvals[A] || E.ident(`upval_${A}`), rk(B), B >= 256), "", 0);
+              stmts.push({ kind: "assign", lhs, expr: rk(C) });
+            } else if (op === 9) {
+              const u = upvals[B] || E.ident(`upval_${B}`);
+              stmts.push({ kind: "assign", lhs: u.name, expr: getReg(A) });
+            } else if (op === 10) {
+              const obj = getReg(A), k = rk(B), v = rk(C);
+              if (obj && obj.kind === "table" && !declaredRegs.has(A)) {
+                const keyStr = (B >= 256 && isValidIdent(k.rawStr)) ? k.rawStr : `[${renderExpr(k, "", 0)}]`;
+                obj.hashEntries.push({ key: keyStr, val: v });
+              } else {
+                const lhs = renderExpr(E.index(obj, k, B >= 256), "", 0);
+                stmts.push({ kind: "assign", lhs, expr: v });
+              }
+            } else if (op === 11) {
+              emitDef(A, E.table([], []), pc);
+            } else if (op === 12) {
+              const obj = getReg(B), k = rk(C);
+              regs[A + 1] = obj;
+              regs[A] = { kind: "self", obj, method: (C >= 256 && isValidIdent(k.rawStr)) ? k.rawStr : renderExpr(k, "", 0) };
+            } else if (op >= 13 && op <= 24) {
+              const ops = { 13:"+",14:"-",15:"*",16:"%",17:"^",18:"/",19:"//",20:"&",21:"|",22:"~",23:"<<",24:">>" };
+              emitDef(A, E.binary(ops[op], rk(B), rk(C)), pc);
+            } else if (op >= 25 && op <= 28) {
+              const uops = { 25:"-", 26:"~", 27:"not ", 28:"#" };
+              emitDef(A, E.unary(uops[op], getReg(B)), pc);
+            } else if (op === 29) {
+              const parts = [];
+              for (let r = B; r <= C; r++) parts.push(getReg(r));
+              emitDef(A, E.concat(parts), pc);
+            } else if (op === 36 || op === 37) {
+              const target = getReg(A);
+              const isSelf = target && target.kind === "self";
+              const startArg = isSelf ? 2 : 1;
+              const args = [];
+              if (B === 0) {
+                const lim = lastMultret ? lastMultret.reg : A + startArg;
+                for (let r = A + startArg; r < lim; r++) args.push(getReg(r));
+                if (lastMultret) { args.push(lastMultret.expr); lastMultret = null; }
+                else args.push(E.vararg());
+              } else {
+                for (let i = startArg; i < B; i++) args.push(getReg(A + i));
+              }
+
+              const callExpr = isSelf ? E.call(target.obj, args, true, target.method) : E.call(target, args, false, "");
+
+              // Cek apakah CALL ini adalah inisialisasi iterator untuk generic `for` tepat setelahnya
+              const isNextForIn = (pc + 1 < endPc && (code[pc + 1] & 0x3f) === 30 && cfg.tforMap.has(pc + 1) && cfg.tforMap.get(pc + 1).baseReg === A);
+              if (isNextForIn) {
+                regs[A] = callExpr;
+              } else if (op === 37) {
+                stmts.push({ kind: "return", exprs: [callExpr] });
+              } else if (C === 1) {
+                stmts.push({ k
